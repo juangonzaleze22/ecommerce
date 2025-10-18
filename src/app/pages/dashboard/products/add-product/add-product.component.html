@@ -1,0 +1,192 @@
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex justify-between items-center">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-900">{{ isEditMode ? 'Editar' : 'Agregar' }} Producto</h2>
+      <p class="text-gray-600">{{ isEditMode ? 'Modifica la información del producto' : 'Completa la información del nuevo producto' }}</p>
+    </div>
+    <button (click)="cancel()"
+      class="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+      Cancelar
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="flex flex-col justify-center items-center py-12">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+    <p class="text-gray-600">Cargando producto...</p>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage && !loading" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+    <div class="flex">
+      <div class="flex-shrink-0">
+        <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+        </svg>
+      </div>
+      <div class="ml-3">
+        <h3 class="text-sm font-medium text-red-800">Error al cargar producto</h3>
+        <div class="mt-2 text-sm text-red-700">
+          <p>{{ errorMessage }}</p>
+        </div>
+        <div class="mt-4">
+          <button 
+            (click)="loadProduct()"
+            class="bg-red-100 text-red-800 px-3 py-2 rounded-md text-sm font-medium hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+          >
+            Intentar de nuevo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulario -->
+  <form *ngIf="!loading && !errorMessage" [formGroup]="productForm" (ngSubmit)="onSubmit()" class="space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Información básica -->
+      <div class="space-y-6">
+        <div class="bg-white rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Información Básica</h3>
+
+          <div class="space-y-4">
+            <app-input label="Nombre del Producto *" formControlName="name" placeholder="Ej: Laptop Gaming Pro"
+              [error]="getErrorMessage('name')"></app-input>
+
+            <app-textarea label="Descripción *" formControlName="description"
+              placeholder="Describe las características del producto..." [error]="getErrorMessage('description')"
+              [rows]="4"></app-textarea>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="relative">
+                <app-input label="Precio ($) *" formControlName="price" type="number" placeholder="0.00"
+                  [error]="getErrorMessage('price')"></app-input>
+              </div>
+
+              <app-input label="Stock *" formControlName="stock" type="number" placeholder="0"
+                [error]="getErrorMessage('stock')"></app-input>
+            </div>
+
+            <app-select label="Categoría *" formControlName="category" placeholder="Selecciona una categoría"
+              loadingText="Cargando categorías..." [options]="categories" [error]="getErrorMessage('category')"
+              [loading]="isLoadingCategories"></app-select>
+
+            <app-select label="Marca" formControlName="brand" placeholder="Selecciona una marca"
+              loadingText="Cargando marcas..." [options]="brands" [error]="getErrorMessage('brand')"
+              [loading]="isLoadingBrands"></app-select>
+
+            <app-input label="Descuento (%)" formControlName="discount" type="number" placeholder="0"
+              [error]="getErrorMessage('discount')"></app-input>
+
+            <!-- Estado activo -->
+            <div>
+              <label class="flex items-center">
+                <input
+                  type="checkbox"
+                  formControlName="isActive"
+                  class="rounded border-gray-300 text-primary focus:ring-primary"
+                >
+                <span class="ml-2 text-sm text-gray-700">Producto activo</span>
+              </label>
+              <p class="text-xs text-gray-500 mt-1">
+                Los productos inactivos no se mostrarán en el frontend
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opciones y imágenes -->
+      <div class="space-y-6">
+        <!-- Opciones de tallas y colores -->
+        <div class="bg-white rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Opciones del Producto</h3>
+
+          <!-- Imágenes del producto -->
+          <div class="bg-white rounded-lg shadow p-6 mb-3">
+            <app-image-input 
+              label="Imágenes del Producto" 
+              placeholder="Haz clic para seleccionar imágenes"
+              helpText="PNG, JPG, GIF hasta 10MB" 
+              [existingImages]="existingImages"
+              (filesSelected)="onFilesSelected($event)"
+              (filesRemoved)="onFilesRemoved($event)"
+              (existingImageRemoved)="onExistingImageRemoved($event)"
+              (validationError)="onImageValidationError($event)">
+            </app-image-input>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Tallas Disponibles</label>
+              <div class="flex flex-wrap gap-2">
+                <button *ngFor="let size of sizes" type="button"
+                  (click)="toggleSelection(productForm.get('sizes')?.value || [], size.value)"
+                  class="px-4 py-2 text-sm rounded-full border transition-colors shadow-sm focus:outline-none"
+                  [class]="isSelected(productForm.get('sizes')?.value || [], size.value) 
+                    ? 'bg-blue-500 text-white border-blue-500' 
+                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'">
+                  {{ size.label }}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Colores Disponibles</label>
+              <div class="flex flex-wrap gap-2">
+                <button *ngFor="let color of colors" type="button"
+                  (click)="toggleSelection(productForm.get('colors')?.value || [], color.value)"
+                  class="flex items-center gap-2 px-4 py-2 text-sm rounded-full border transition-colors shadow-sm focus:outline-none"
+                  [class]="isSelected(productForm.get('colors')?.value || [], color.value) 
+                    ? 'bg-blue-500 text-white border-blue-500' 
+                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'">
+                  <span class="w-5 h-5 rounded-full border border-gray-300" [ngStyle]="{'background-color': color.value}"></span>
+                  {{ color.label }}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Tallas de Zapato</label>
+              <div class="flex flex-wrap gap-2">
+                <button *ngFor="let size of shoeSizes" type="button"
+                  (click)="toggleSelection(productForm.get('shoeSizes')?.value || [], size.value)"
+                  class="px-4 py-2 text-sm rounded-full border transition-colors shadow-sm focus:outline-none"
+                  [class]="isSelected(productForm.get('shoeSizes')?.value || [], size.value) 
+                    ? 'bg-blue-500 text-white border-blue-500' 
+                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'">
+                  {{ size.label }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+      <button type="button" (click)="cancel()"
+        class="px-6 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+        Cancelar
+      </button>
+      <button type="submit" [disabled]="productForm.invalid || isSubmitting || isLoadingCategories || isLoadingBrands"
+        class="px-6 py-2 bg-blue-600 text-white rounded-lg transition-colors" [class]="productForm.invalid || isSubmitting || isLoadingCategories || isLoadingBrands
+          ? 'bg-gray-400 cursor-not-allowed' 
+          : 'bg-blue-600 hover:bg-blue-700'">
+        <span *ngIf="!isSubmitting">{{ isEditMode ? 'Actualizar' : 'Crear' }} Producto</span>
+        <span *ngIf="isSubmitting" class="flex items-center">
+          <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+            viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+            </path>
+          </svg>
+          {{ isEditMode ? 'Actualizando...' : 'Creando...' }}
+        </span>
+      </button>
+    </div>
+  </form>
+</div>

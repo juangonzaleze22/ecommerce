@@ -1,0 +1,438 @@
+<!-- Encabezado visual con breadcrumb -->
+<div class="relative w-full  bg-cover bg-center flex items-end" style="background-image: url('backgrounds/product-bg.jpg'); height: 280px;" >
+  <div class="absolute inset-0 bg-black bg-opacity-30"></div>
+  <div class="relative z-10 p-8">
+    <nav class="text-white text-sm mb-2">
+      <span class="opacity-70">Home</span> <span class="mx-1">&gt;</span>
+      <span class="opacity-70">Dashboard</span> <span class="mx-1">&gt;</span>
+      <span class="font-semibold">Órdenes</span>
+    </nav>
+    <h1 class="text-3xl font-bold text-white">ÓRDENES - LISTADO</h1>
+  </div>
+</div>
+
+<!-- Layout principal: filtros + órdenes -->
+<div class="flex gap-8 px-8 py-8 bg-gray-50">
+  <!-- Filtros laterales -->
+  <aside class="w-72 space-y-6">
+    <!-- Estado de la Orden -->
+    <div class="bg-white rounded-lg shadow p-4">
+      <h3 class="font-semibold mb-2">Estado de la Orden</h3>
+      <div class="space-y-1">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="orderStatus" 
+            [checked]="selectedOrderStatus === ''" 
+            (change)="selectedOrderStatus = ''; onOrderStatusChange()" 
+            class="accent-blue-600"
+          >
+          <span>Todos</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="orderStatus" 
+            [checked]="selectedOrderStatus === 'PENDING'" 
+            (change)="selectedOrderStatus = 'PENDING'; onOrderStatusChange()" 
+            class="accent-blue-600"
+          >
+          <span>Pendiente</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="orderStatus" 
+            [checked]="selectedOrderStatus === 'PROCESSING'" 
+            (change)="selectedOrderStatus = 'PROCESSING'; onOrderStatusChange()" 
+            class="accent-blue-600"
+          >
+          <span>Procesando</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="orderStatus" 
+            [checked]="selectedOrderStatus === 'SHIPPED'" 
+            (change)="selectedOrderStatus = 'SHIPPED'; onOrderStatusChange()" 
+            class="accent-blue-600"
+          >
+          <span>Enviada</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="orderStatus" 
+            [checked]="selectedOrderStatus === 'DELIVERED'" 
+            (change)="selectedOrderStatus = 'DELIVERED'; onOrderStatusChange()" 
+            class="accent-blue-600"
+          >
+          <span>Entregada</span>
+        </label>
+
+      </div>
+    </div>
+
+    <!-- Estado de Validación de Pago -->
+    <div class="bg-white rounded-lg shadow p-4">
+      <h3 class="font-semibold mb-2">Estado de Validación de Pago</h3>
+      <div class="space-y-1">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="paymentValidationStatus" 
+            [checked]="selectedPaymentValidationStatus === ''" 
+            (change)="selectedPaymentValidationStatus = ''; onPaymentValidationStatusChange()" 
+            class="accent-blue-600"
+          >
+          <span>Todos</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="paymentValidationStatus" 
+            [checked]="selectedPaymentValidationStatus === 'PENDING'" 
+            (change)="selectedPaymentValidationStatus = 'PENDING'; onPaymentValidationStatusChange()" 
+            class="accent-blue-600"
+          >
+          <span>Pendiente</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="paymentValidationStatus" 
+            [checked]="selectedPaymentValidationStatus === 'APPROVED'" 
+            (change)="selectedPaymentValidationStatus = 'APPROVED'; onPaymentValidationStatusChange()" 
+            class="accent-blue-600"
+          >
+          <span>Aprobado</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="paymentValidationStatus" 
+            [checked]="selectedPaymentValidationStatus === 'REJECTED'" 
+            (change)="selectedPaymentValidationStatus = 'REJECTED'; onPaymentValidationStatusChange()" 
+            class="accent-blue-600"
+          >
+          <span>Rechazado</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Método de Pago -->
+    <div class="bg-white rounded-lg shadow p-4">
+      <h3 class="font-semibold mb-2">Método de Pago</h3>
+      <div class="space-y-1">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="paymentMethod" 
+            [checked]="selectedPaymentMethod === ''" 
+            (change)="selectedPaymentMethod = ''; onPaymentMethodChange()" 
+            class="accent-blue-600"
+          >
+          <span>Todos</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="paymentMethod" 
+            [checked]="selectedPaymentMethod === 'C2P'" 
+            (change)="selectedPaymentMethod = 'C2P'; onPaymentMethodChange()" 
+            class="accent-blue-600"
+          >
+          <span>C2P</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="paymentMethod" 
+            [checked]="selectedPaymentMethod === 'receipt'" 
+            (change)="selectedPaymentMethod = 'receipt'; onPaymentMethodChange()" 
+            class="accent-blue-600"
+          >
+          <span>Comprobante</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Ordenamiento por Fecha -->
+    <div class="bg-white rounded-lg shadow p-4">
+      <h3 class="font-semibold mb-2">Ordenar por Fecha</h3>
+      <div class="space-y-2">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="dateSort" 
+            value="" 
+            [checked]="selectedDateSort === ''" 
+            (change)="selectedDateSort = ''; onDateSortChange()" 
+            class="text-blue-600 focus:ring-blue-500"
+          >
+          <span class="text-sm">Más recientes</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="dateSort" 
+            value="asc" 
+            [checked]="selectedDateSort === 'asc'" 
+            (change)="selectedDateSort = 'asc'; onDateSortChange()" 
+            class="text-blue-600 focus:ring-blue-500"
+          >
+          <span class="text-sm">Más antiguos</span>
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Listado de órdenes -->
+  <section class="flex-1 space-y-6">
+    <div class="space-y-6">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900">Órdenes</h2>
+          <p class="text-gray-600">Gestiona las órdenes de los clientes</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex flex-col sm:flex-row gap-4">
+          <div class="flex-1">
+            <input
+              type="text"
+              placeholder="Buscar por ID de orden, nombre del cliente, email, nombre del producto..."
+              [(ngModel)]="searchQuery"
+              (input)="onSearchChange()"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+            <p class="text-xs text-gray-500 mt-1">
+              Ejemplos: "abc123-def456" (ID), "Juan" (cliente), "admin&#64;example.com" (email), "Franelas negras" (producto)
+            </p>
+          </div>
+          <button 
+            (click)="clearFilters()"
+            class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+          >
+            Limpiar filtros
+          </button>
+        </div>
+        
+        <!-- Filtros activos -->
+        <div *ngIf="hasActiveFilters()" class="mt-4 flex flex-wrap gap-2">
+          <span class="text-sm text-gray-600">Filtros activos:</span>
+          <span *ngIf="searchQuery" class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+            Búsqueda: "{{ searchQuery }}"
+            <button (click)="clearSearch()" class="ml-1 text-blue-600 hover:text-blue-800">×</button>
+          </span>
+          <span *ngIf="selectedOrderStatus" class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+            Estado: {{ getOrderStatusDisplayName(selectedOrderStatus) }}
+            <button (click)="clearOrderStatus()" class="ml-1 text-green-600 hover:text-green-800">×</button>
+          </span>
+          <span *ngIf="selectedPaymentValidationStatus" class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+            Validación de Pago: {{ getPaymentValidationStatusDisplayName(selectedPaymentValidationStatus) }}
+            <button (click)="clearPaymentValidationStatus()" class="ml-1 text-yellow-600 hover:text-yellow-800">×</button>
+          </span>
+          <span *ngIf="selectedPaymentMethod" class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+            Método: {{ getPaymentMethodDisplayName(selectedPaymentMethod) }}
+            <button (click)="clearPaymentMethod()" class="ml-1 text-purple-600 hover:text-purple-800">×</button>
+          </span>
+          <span *ngIf="selectedDateSort" class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+            Orden: {{ getDateSortDisplayName(selectedDateSort) }}
+            <button (click)="clearDateSort()" class="ml-1 text-orange-600 hover:text-orange-800">×</button>
+          </span>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="flex flex-col justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+        <p class="text-gray-600">Cargando órdenes...</p>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage && !loading" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h3 class="text-sm font-medium text-red-800">Error al cargar órdenes</h3>
+            <div class="mt-2 text-sm text-red-700">
+              <p>{{ errorMessage }}</p>
+            </div>
+            <div class="mt-4">
+              <button 
+                (click)="loadOrders()"
+                class="bg-red-100 text-red-800 px-3 py-2 rounded-md text-sm font-medium hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+              >
+                Intentar de nuevo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!loading" class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Orden
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Cliente
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Total
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Estado
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Pago
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Fecha
+                </th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Acciones
+                </th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr *ngFor="let order of orders; trackBy: trackByOrderId" class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex items-center">
+                    <div class="flex-shrink-0 h-10 w-10">
+                      <div class="h-10 w-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                        <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                      </div>
+                    </div>
+                    <div class="ml-4">
+                      <div class="text-sm font-medium text-gray-900">#{{ order.id }}</div>
+                      <div class="text-sm text-gray-500">{{ order.orderItems.length }} productos</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm font-medium text-gray-900">
+                    {{ order.shippingAddress.firstName }} {{ order.shippingAddress.lastName }}
+                  </div>
+                  <div class="text-sm text-gray-500">{{ order.shippingAddress.email }}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  {{ order.total | currency:'USD' }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span 
+                    class="inline-flex px-2 py-1 text-xs font-semibold rounded-full"
+                    [class]="getOrderStatusClass(order.status)"
+                  >
+                    {{ getOrderStatusDisplayName(order.status) }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex flex-col gap-1">
+                    <span 
+                      class="inline-flex px-2 py-1 text-xs font-semibold rounded-full"
+                      [class]="getPaymentValidationStatusClass(order.paymentValidationStatus)"
+                    >
+                      {{ getPaymentValidationStatusDisplayName(order.paymentValidationStatus) }}
+                    </span>
+                    <span class="text-xs text-gray-500">
+                      {{ getPaymentMethodDisplayName(order.paymentInfo.method) }}
+                    </span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  {{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                  <div class="flex justify-end space-x-2">
+                    <button 
+                      (click)="viewOrder(order)"
+                      class="text-blue-600 hover:text-blue-900"
+                      title="Ver detalles"
+                    >
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                      </svg>
+                    </button>
+                    <button 
+                      (click)="updateOrderStatus(order)"
+                      class="text-yellow-600 hover:text-yellow-900"
+                      title="Actualizar estado"
+                    >
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                      </svg>
+                    </button>
+                    <button 
+                      (click)="openCancelModal(order)"
+                      class="text-red-600 hover:text-red-900"
+                      title="Cancelar orden"
+                    >
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Paginación -->
+      <div *ngIf="pagination && pagination.totalPages > 1 && !loading" class="bg-white rounded-lg shadow px-6 py-3">
+        <app-pagination
+          [currentPage]="pagination.currentPage"
+          [totalPages]="pagination.totalPages"
+          [totalItems]="pagination.totalItems"
+          [itemsPerPage]="pagination.itemsPerPage"
+          (pageChange)="onPageChange($event)">
+        </app-pagination>
+      </div>
+
+      <!-- Sin órdenes -->
+      <div *ngIf="!loading && orders.length === 0" class="text-center py-12 bg-white rounded-lg shadow">
+        <div class="text-gray-400 mb-4">
+          <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+        </div>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">No se encontraron órdenes</h3>
+        <p class="text-gray-500">Intenta ajustar los filtros de búsqueda</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Toast Host -->
+<app-toast-host></app-toast-host>
+
+<!-- Modal de confirmación para cancelar orden -->
+<app-confirmation-modal
+  [(visible)]="showCancelModal"
+  [data]="cancelModalData"
+  [loading]="cancellingOrder"
+  (confirm)="onCancelConfirm()"
+  (cancel)="onCancelCancel()"
+></app-confirmation-modal> 
+
+<!-- Modal de detalles de orden -->
+<app-order-detail-modal
+  [(visible)]="showOrderDetailModal"
+  [order]="selectedOrder"
+  (visibleChange)="onOrderDetailModalClose()"
+  (orderUpdated)="updateOrderInList($event)"
+></app-order-detail-modal> 

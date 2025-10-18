@@ -1,0 +1,344 @@
+<!-- Encabezado visual con breadcrumb -->
+<div class="relative w-full  bg-cover bg-center flex items-end" style="background-image: url('backgrounds/product-bg.jpg'); height: 280px;" >
+  <div class="absolute inset-0 bg-black bg-opacity-30"></div>
+  <div class="relative z-10 p-8">
+    <nav class="text-white text-sm mb-2">
+      <span class="opacity-70">Home</span> <span class="mx-1">&gt;</span>
+      <span class="opacity-70">Dashboard</span> <span class="mx-1">&gt;</span>
+      <span class="font-semibold">Categorías</span>
+    </nav>
+    <h1 class="text-3xl font-bold text-white">CATEGORÍAS - LISTADO</h1>
+  </div>
+</div>
+
+<!-- Layout principal: filtros + categorías -->
+<div class="flex gap-8 px-8 py-8 bg-gray-50">
+  <!-- Filtros laterales -->
+  <aside class="w-72 space-y-6">
+    <!-- Estado -->
+    <div class="bg-white rounded-lg shadow p-4">
+      <h3 class="font-semibold mb-2">Estado</h3>
+      <div class="space-y-1">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="activeFilter" 
+            [checked]="activeFilter === undefined" 
+            (change)="onActiveFilterChange(undefined)" 
+            class="accent-blue-600"
+          >
+          <span>Todos</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="activeFilter" 
+            [checked]="activeFilter === true" 
+            (change)="onActiveFilterChange(true)" 
+            class="accent-blue-600"
+          >
+          <span>Activas</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="activeFilter" 
+            [checked]="activeFilter === false" 
+            (change)="onActiveFilterChange(false)" 
+            class="accent-blue-600"
+          >
+          <span>Inactivas</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Ordenamiento -->
+    <div class="bg-white rounded-lg shadow p-4">
+      <h3 class="font-semibold mb-2">Ordenar por</h3>
+      <div class="space-y-1">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="sortOrder" 
+            [checked]="sortOrder === 'asc'" 
+            (change)="onSortChange('asc')" 
+            class="accent-blue-600"
+          >
+          <span>Ascendente (A-Z)</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="sortOrder" 
+            [checked]="sortOrder === 'desc'" 
+            (change)="onSortChange('desc')" 
+            class="accent-blue-600"
+          >
+          <span>Descendente (Z-A)</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Elementos por página -->
+    <!-- <div class="bg-white rounded-lg shadow p-4">
+      <h3 class="font-semibold mb-2">Elementos por página</h3>
+      <div class="space-y-1">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="limit" 
+            [checked]="itemsPerPage === 10" 
+            (change)="onItemsPerPageChange(10)" 
+            class="accent-blue-600"
+          >
+          <span>10</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="limit" 
+            [checked]="itemsPerPage === 20" 
+            (change)="onItemsPerPageChange(20)" 
+            class="accent-blue-600"
+          >
+          <span>20</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input 
+            type="radio" 
+            name="limit" 
+            [checked]="itemsPerPage === 50" 
+            (change)="onItemsPerPageChange(50)" 
+            class="accent-blue-600"
+          >
+          <span>50</span>
+        </label>
+      </div>
+    </div> -->
+  </aside>
+
+  <!-- Listado de categorías -->
+  <section class="flex-1 space-y-6">
+    <div class="space-y-6">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900">Categorías</h2>
+          <p class="text-gray-600">Gestiona las categorías de productos</p>
+        </div>
+        <div class="flex gap-2">
+          <button 
+            (click)="onAddCategory()"
+            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+            <span>Agregar Categoría</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex flex-col sm:flex-row gap-4">
+          <div class="flex-1">
+            <input
+              type="text"
+              placeholder="Buscar categorías..."
+              [(ngModel)]="searchQuery"
+              (input)="onSearchChange()"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+          </div>
+          <button 
+            (click)="clearFilters()"
+            class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+          >
+            Limpiar filtros
+          </button>
+        </div>
+        
+        <!-- Filtros activos -->
+        <div *ngIf="hasActiveFilters()" class="mt-4 flex flex-wrap gap-2">
+          <span class="text-sm text-gray-600">Filtros activos:</span>
+          <span *ngIf="searchQuery" class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+            Búsqueda: "{{ searchQuery }}"
+            <button (click)="clearSearch()" class="ml-1 text-blue-600 hover:text-blue-800">×</button>
+          </span>
+          <span *ngIf="activeFilter !== undefined" class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+            Estado: {{ activeFilter ? 'Activas' : 'Inactivas' }}
+            <button (click)="clearActiveFilter()" class="ml-1 text-green-600 hover:text-green-800">×</button>
+          </span>
+          <span *ngIf="sortOrder !== 'asc'" class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+            Orden: {{ getSortDisplayName() }}
+            <button (click)="clearSort()" class="ml-1 text-orange-600 hover:text-orange-800">×</button>
+          </span>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="flex flex-col justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+        <p class="text-gray-600">Cargando categorías...</p>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage && !loading" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h3 class="text-sm font-medium text-red-800">Error al cargar categorías</h3>
+            <div class="mt-2 text-sm text-red-700">
+              <p>{{ errorMessage }}</p>
+            </div>
+            <div class="mt-4">
+              <button 
+                (click)="loadCategories()"
+                class="bg-red-100 text-red-800 px-3 py-2 rounded-md text-sm font-medium hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+              >
+                Intentar de nuevo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!loading" class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Categoría
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Descripción
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Slug
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Creada
+                </th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Acciones
+                </th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr *ngFor="let category of categories; trackBy: trackByCategoryId" class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex items-center">
+                    <!-- <div class="flex-shrink-0 h-10 w-10">
+                      <div class="h-10 w-10 rounded-lg bg-gray-200 flex items-center justify-center overflow-hidden">
+                        <img 
+                          [src]="getCategoryImage(category)" 
+                          [alt]="category.name"
+                          class="w-full h-full object-cover"
+                          loading="lazy"
+                        >
+                      </div>
+                    </div> -->
+                    <div class="ml-4">
+                      <div class="flex items-center gap-3">
+                        <label class="flex items-center cursor-pointer">
+                          <div class="relative">
+                            <input 
+                              type="checkbox" 
+                              [checked]="category.isActive"
+                              (change)="toggleCategoryStatus(category)"
+                              class="sr-only"
+                            >
+                            <div 
+                              class="block w-8 h-5 rounded-full transition-colors duration-200 ease-in-out"
+                              [class]="category.isActive ? 'bg-green-500' : 'bg-gray-300'"
+                            ></div>
+                            <div 
+                              class="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full transition-transform duration-200 ease-in-out"
+                              [class]="category.isActive ? 'transform translate-x-3' : 'transform translate-x-0'"
+                            ></div>
+                          </div>
+                        </label>
+                        <div class="text-sm font-medium text-gray-900">{{ category.name }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4">
+                  <div class="text-sm text-gray-900 max-w-xs truncate">
+                    {{ category.description || 'Sin descripción' }}
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <code class="text-xs bg-gray-100 px-2 py-1 rounded">{{ category.slug || 'Sin slug' }}</code>
+                </td>
+
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  {{ category.createdAt | date:'short' }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                  <div class="flex justify-end space-x-2">
+                    <button class="text-blue-600 hover:text-blue-900">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                      </svg>
+                    </button>
+                    <button 
+                      (click)="onEditCategory(category)"
+                      class="text-yellow-600 hover:text-yellow-900">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                      </svg>
+                    </button>
+                    <button 
+                      (click)="onDeleteCategory(category)"
+                      class="text-red-600 hover:text-red-900">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Paginación -->
+      <div *ngIf="totalPages > 1 && !loading" class="bg-white rounded-lg shadow px-6 py-3">
+        <app-pagination
+          [currentPage]="currentPage"
+          [totalPages]="totalPages"
+          [totalItems]="totalItems"
+          [itemsPerPage]="itemsPerPage"
+          (pageChange)="onPageChange($event)">
+        </app-pagination>
+      </div>
+
+      <!-- Sin categorías -->
+      <div *ngIf="!loading && categories.length === 0" class="text-center py-12 bg-white rounded-lg shadow">
+        <div class="text-gray-400 mb-4">
+          <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+          </svg>
+        </div>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">No se encontraron categorías</h3>
+        <p class="text-gray-500">Intenta ajustar los filtros de búsqueda</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<app-confirmation-modal
+  [(visible)]="showDeleteModal"
+  [data]="deleteModalData"
+  [loading]="false"
+  (confirm)="confirmDelete()"
+  (cancel)="cancelDelete()"
+></app-confirmation-modal> 

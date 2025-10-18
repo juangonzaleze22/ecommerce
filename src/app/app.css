@@ -1,0 +1,40 @@
+/* View Transition API */
+#view-transition-container {
+  view-transition-name: main;
+}
+
+::view-transition-old(main),
+::view-transition-new(main) {
+  animation: fade-move 0.5s cubic-bezier(.4,0,.2,1);
+}
+
+@keyframes fade-move {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+img[view-transition-name^="product-image-"] {
+  view-transition-name: inherit;
+  transition: transform 0.5s cubic-bezier(.4,0,.2,1);
+}
+
+/* Navbar links sin subrayado y con resaltado activo */
+.navbar-link {
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  transition: color 0.2s;
+}
+.navbar-link:hover {
+  color: #2563eb; /* azul primario, ajusta según tu paleta */
+}
+.navbar-link.active {
+  color: #2563eb;
+  font-weight: bold;
+}

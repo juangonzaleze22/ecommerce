@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+:root {
+    /* Mask/Overlay variables */
+    --p-mask-background: rgba(0, 0, 0, 0.5);
+    --p-mask-z-index: 1000;
+    --p-mask-backdrop-filter: blur(10px);
+    
+    /* Dialog variables */
+    --p-dialog-border-radius: 10px;
+    --p-dialog-background: #fff;
+    --p-dialog-backdrop-filter: blur(10px);
+    --p-dialog-color: #000;
+    --p-dialog-font-size: 16px;
+    --p-dialog-font-weight: 400;
+    --p-dialog-line-height: 1.5;
+    --p-dialog-letter-spacing: 0.01em;
+    --p-dialog-text-align: left;
+    --p-dialog-text-transform: none;
+    --p-dialog-text-decoration: none;
+    --p-dialog-border-color: 1px solid #e0e0e0;
+    --p-dialog-header-padding: 1.25rem;
+    --p-dialog-content-padding: 1.25rem;
+    --p-dialog-footer-padding: 1.25rem;
+    --p-dialog-margin: 1.5rem;
+    --p-dialog-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    --p-dialog-max-width: 90vw;
+    --p-dialog-max-height: 90vh;
+    --p-dialog-min-width: 20rem;
+    --p-dialog-min-height: 10rem;
+    
+    /* Dialog header variables */
+    --p-dialog-header-background: transparent;
+    --p-dialog-header-color: #1f2937;
+    --p-dialog-header-font-size: 1.25rem;
+    --p-dialog-header-font-weight: 600;
+    --p-dialog-header-border-bottom: 1px solid #e5e7eb;
+    
+    /* Dialog content variables */
+    --p-dialog-content-background: transparent;
+    --p-dialog-content-color: #374151;
+    
+    /* Dialog footer variables */
+    --p-dialog-footer-background: transparent;
+    --p-dialog-footer-border-top: 1px solid #e5e7eb;
+    
+    /* Dialog close button variables */
+    --p-dialog-close-button-background: transparent;
+    --p-dialog-close-button-color: #6b7280;
+    --p-dialog-close-button-hover-background: #f3f4f6;
+    --p-dialog-close-button-hover-color: #374151;
+    --p-dialog-close-button-border-radius: 0.375rem;
+    --p-dialog-close-button-padding: 0.5rem;
+    
+    /* Dialog animation variables */
+    --p-dialog-transition-duration: 0.15s;
+    --p-dialog-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* Responsive dialog variables */
+    --p-dialog-mobile-margin: 1rem;
+    --p-dialog-mobile-max-width: calc(100vw - 2rem);
+    --p-dialog-mobile-max-height: calc(100vh - 2rem);
+    
+    /* Focus variables */
+    --p-focus-ring: 0 0 0 2px #3b82f6;
+    --p-focus-ring-offset: 2px;
+    
+}   
+
+/* You can add global styles to this file, and also import other style files */   
