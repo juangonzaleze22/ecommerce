@@ -80,6 +80,16 @@ export interface Order {
   notes?: string;
   createdAt: Date;
   updatedAt: Date;
+  user: User;
+}
+
+interface User {
+  email: string;
+  id: string;
+  name: string;
+  profileImage: string;
+  profileImageUrl: string;
+  userId: string;
 }
 
 export interface OrderResponse {

@@ -1,14 +1,136 @@
 .order-detail-modal {
   .p-dialog-header {
-    background: #334155;
+    background: #1e293b;
     color: #fff;
-    border-bottom: 1px solid #475569;
+    border-bottom: 1px solid #334155;
+    padding: 1.5rem 2rem;
   }
 
-  .p-dialog-title{
+  .p-dialog-title {
     font-weight: 600;
-    font-size: 24px;
+    font-size: 1.25rem;
   }
 
-  
+  .p-dialog-content {
+    padding: 1.5rem;
+    background: #f8fafc;
+  }
+
+  .p-dialog-footer {
+    padding: 1rem 2rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  // Estilos para botones
+  .p-button {
+    border-radius: 0.5rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+
+  // Estilos específicos para botones de contacto
+  .contact-buttons {
+    .p-button {
+      justify-content: flex-start;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      font-size: 0.875rem;
+      
+      &.p-button-text {
+        background: transparent;
+        border: 1px solid transparent;
+        
+        &:hover {
+          background: rgba(0, 0, 0, 0.05);
+          border-color: rgba(0, 0, 0, 0.1);
+        }
+      }
+      
+      &.p-button-success {
+        color: #059669;
+        
+        &:hover {
+          background: rgba(5, 150, 105, 0.1);
+          border-color: rgba(5, 150, 105, 0.2);
+        }
+      }
+      
+      &.p-button-secondary {
+        color: #6b7280;
+        
+        &:hover {
+          background: rgba(107, 114, 128, 0.1);
+          border-color: rgba(107, 114, 128, 0.2);
+        }
+      }
+    }
+  }
+
+  // Estilos para la sección de cliente mejorada
+  .customer-section {
+    .contact-card {
+      transition: all 0.3s ease;
+      
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1);
+      }
+    }
+    
+    .avatar {
+      background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+      box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.3);
+    }
+  }
+
+  // Estilos para tooltips
+  .p-tooltip {
+    .p-tooltip-text {
+      background: #1f2937;
+      color: white;
+      font-size: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.375rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  // Estilos para el scroll de productos
+  .products-scroll {
+    // Scroll personalizado para webkit (Chrome, Safari, Edge)
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 3px;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+      
+      &:hover {
+        background: #94a3b8;
+      }
+    }
+    
+    // Para Firefox
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+  }
+
+  // Responsive
+  @media (max-width: 1024px) {
+    .p-dialog-content {
+      padding: 1rem;
+    }
+  }
 }

@@ -123,97 +123,70 @@
       <div class="space-y-6">
         @for (order of orders; track order.id) {
         <div 
-          class="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200"
+          class="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-all duration-200"
           [class.border-blue-400]="isOrderHighlighted(order.id)"
           [class.shadow-lg]="isOrderHighlighted(order.id)"
           [id]="'order-' + order.id">
+          
           <!-- Header de la orden -->
-          <div class="p-6 border-b border-gray-100">
+          <div class="p-4 border-b border-gray-100">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-4">
+              <div class="flex items-center gap-3">
                 <div>
                   <h3 class="text-lg font-semibold text-gray-900">Orden #{{ order.id }}</h3>
                   <p class="text-sm text-gray-500">{{ formatDate(order.createdAt) }}</p>
-                  <div class="flex items-center gap-2 mt-2">
-                    <!-- <span class="text-sm text-gray-500">Estado:</span> -->
-                    <span class="text-sm px-3 py-1 rounded-full font-medium" [ngClass]="statusClass(order.status)">
-                      {{ statusLabel(order.status) }}
-                    </span>
-                  </div>
                 </div>
+                <span class="text-sm px-3 py-1 rounded-full font-medium" [ngClass]="statusClass(order.status)">
+                  {{ statusLabel(order.status) }}
+                </span>
               </div>
-            
               
-              <div class="flex items-center gap-3">
-                <!-- <button 
-                  class="px-4 py-2 text-sm rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors flex items-center gap-2" 
-                  (click)="viewOrder(order.id)"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                  </svg>
-                  Ver detalle
-                </button> -->
-                
-                @if (order.status === 'SHIPPED') {
-                  <button 
-                    class="px-4 py-2 text-sm rounded-lg bg-green-600 text-white hover:bg-green-700 transition-colors flex items-center gap-2"
-                    (click)="markAsReceived(order.id)"
-                  >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    Marcar como recibido
-                  </button>
-                }
+              <div class="text-right">
+                <p class="text-xl font-bold text-gray-900">${{ parsePrice(order.total) | number:'1.2-2' }}</p>
+                <p class="text-sm text-gray-500">{{ getOrderItemsCount(order) }} producto(s)</p>
               </div>
             </div>
           </div>
 
           <!-- Productos de la orden -->
-          <div class="p-6">
+          <div class="p-4">
             <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center gap-3">
-                <h4 class="text-md font-semibold text-gray-800">Productos ({{ getOrderItemsCount(order) }})</h4>
-                <button 
-                  class="p-1 text-gray-500 hover:text-gray-700 transition-colors"
-                  (click)="toggleOrderExpansion(order.id)"
+              <h4 class="text-sm font-semibold text-gray-700">Productos</h4>
+              <button 
+                class="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1"
+                (click)="toggleOrderExpansion(order.id)"
+              >
+                {{ isOrderExpanded(order.id) ? 'Ocultar' : 'Ver' }} detalles
+                <svg 
+                  class="w-4 h-4 transition-transform duration-200" 
+                  [class.rotate-180]="isOrderExpanded(order.id)"
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
                 >
-                  <svg 
-                    class="w-5 h-5 transition-transform duration-200" 
-                    [class.rotate-180]="isOrderExpanded(order.id)"
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                  >
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                  </svg>
-                </button>
-              </div>
-              <div class="text-right">
-                <p class="text-lg font-bold text-gray-900">Total: ${{ getOrderTotal(order) | number:'1.2-2' }}</p>
-              </div>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
             </div>
             
             <div 
-              class="overflow-hidden transition-all duration-500 ease-in-out"
+              class="overflow-hidden transition-all duration-300 ease-in-out"
               [style.max-height]="getOrderHeight(order.id)"
             >
-              <div class="grid gap-4">
+              <div class="space-y-3">
                 @for (item of order.orderItems; track item.id) {
-                  <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-lg border border-gray-100 hover:bg-gray-100 transition-colors">
+                  <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
                     <!-- Imagen del producto -->
-                    <div class="w-20 h-20 bg-white rounded-lg flex items-center justify-center flex-shrink-0 border border-gray-200">
-                      @if (item.product.images) {
+                    <div class="w-16 h-16 bg-white rounded-lg flex items-center justify-center flex-shrink-0 border border-gray-200">
+                      @if (item.product.images && item.product.images.length > 0) {
                         <img 
                           [src]="item.product.images[0]" 
                           [alt]="item.productName || item.product.name"
                           class="w-full h-full object-cover rounded-lg"
                         />
                       } @else {
-                        <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
                       }
                     </div>
@@ -221,64 +194,45 @@
                     <!-- Información del producto -->
                     <div class="flex-1 min-w-0">
                       <h5 
-                        class="text-sm font-semibold text-gray-900 mb-1 cursor-pointer hover:text-primary transition-colors"
+                        class="text-sm font-medium text-gray-900 cursor-pointer hover:text-blue-600 transition-colors"
                         (click)="goToProduct(item.product.id)"
                       >
                         {{ item.productName || item.product.name }}
                       </h5>
-                      <div class="text-xs text-gray-500 mb-2">
-                        @if (item.product.discount && item.product.discount > 0) {
-                          <span class="inline-block bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-medium mr-2">
-                            -{{ item.product.discount }}% descuento
-                          </span>
-                        }
-                        @if (item.product.oldPrice && parsePrice(item.product.oldPrice) > parsePrice(item.product.price)) {
-                          <span class="text-gray-400 line-through mr-1">
-                            ${{ item.product.oldPrice | number:'1.2-2' }}
-                          </span>
-                        }
-                        <span>Sin descripción</span>
+                      <div class="flex items-center gap-2 text-xs text-gray-500 mt-1">
+                        <span>Cantidad: {{ item.quantity }}</span>
                       </div>
                       
-                      <div class="flex flex-wrap items-center gap-3 text-xs">
-                        <div class="flex items-center gap-1">
-                          <span class="text-gray-500">Cantidad:</span>
-                          <span class="font-medium text-gray-700">{{ item.quantity }}</span>
-                        </div>
-                        
+                      <!-- Variantes seleccionadas -->
+                      <div class="flex flex-wrap gap-2 mt-2">
                         @if (item.selectedSize) {
-                          <div class="flex items-center gap-1">
-                            <span class="text-gray-500">Talla:</span>
-                            <span class="font-medium text-gray-700">{{ item.selectedSize }}</span>
-                          </div>
+                          <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-md font-medium">
+                            Talla: {{ item.selectedSize }}
+                          </span>
                         }
-                        
                         @if (item.selectedColor) {
-                          <div class="flex items-center gap-1">
+                          <div class="flex items-center gap-1 text-xs">
                             <span class="text-gray-500">Color:</span>
-                            <span class="font-medium text-gray-700">{{ item.selectedColor }}</span>
+                            <div 
+                              class="w-4 h-4 rounded-full border border-gray-300 shadow-sm"
+                              [style.background-color]="item.selectedColor"
+                              [title]="item.selectedColor"
+                            ></div>
                           </div>
                         }
-                        
                         @if (item.selectedShoeSize) {
-                          <div class="flex items-center gap-1">
-                            <span class="text-gray-500">Talla:</span>
-                            <span class="font-medium text-gray-700">{{ item.selectedShoeSize }}</span>
-                          </div>
+                          <span class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-md font-medium">
+                            Size: {{ item.selectedShoeSize }}
+                          </span>
                         }
                       </div>
                     </div>
                     
-                    <!-- Precio y subtotal -->
-                    <div class="text-right flex-shrink-0">
+                    <!-- Precio -->
+                    <div class="text-right">
                       <p class="text-sm font-semibold text-gray-900">
-                        ${{ item.price | number:'1.2-2' }}
-                      </p>
-                      <p class="text-xs text-gray-500 mb-1">c/u</p>
-                      <p class="text-sm font-bold text-gray-900">
                         ${{ (parsePrice(item.price) * item.quantity) | number:'1.2-2' }}
                       </p>
-                      <p class="text-xs text-gray-500">subtotal</p>
                     </div>
                   </div>
                 }
@@ -286,30 +240,40 @@
             </div>
           </div>
 
-          <!-- Información de pago y entrega -->
-          <div class="px-6 py-4 bg-gray-50 rounded-b-xl border-t border-gray-100">
+          <!-- Información adicional -->
+          <div class="px-4 py-3 bg-gray-50 rounded-b-lg border-t border-gray-100">
             <div class="flex items-center justify-between text-sm">
-              <div class="flex items-center gap-6">
+              <div class="flex items-center gap-4">
                 <div class="flex items-center gap-2">
-                  <span class="text-gray-500">Método de pago:</span>
-                  <span class="font-medium text-gray-700">{{ order.paymentMethod.toUpperCase() }}</span>
+                  <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                  </svg>
+                  <span class="text-gray-500">Pago: {{ order.paymentMethod.toUpperCase() }}</span>
                 </div>
-                <div class="flex items-center gap-2">
-                  <span class="text-gray-500">Estado de pago:</span>
-                  <span 
-                    class="text-xs px-2 py-1 rounded-full font-medium" 
-                    [ngClass]="getPaymentStatusClass(order.paymentStatus)"
-                  >
-                    {{ getPaymentStatusLabel(order.paymentStatus) }}
-                  </span>
-                </div>
+                
+                @if (order.shippingAddress && order.shippingAddress.selectedAgencyId && order.shippingAddress.agencies) {
+                  @for (agency of order.shippingAddress.agencies; track agency.id) {
+                    @if (agency.id === order.shippingAddress.selectedAgencyId) {
+                      <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span class="text-gray-500">Agencia:</span>
+                        <span class="text-blue-600 font-medium">{{ agency.name }}</span>
+                      </div>
+                    }
+                  }
+                }
               </div>
               
-              @if (order.status === 'SHIPPED' || order.status === 'DELIVERED') {
-                <div class="text-right">
-                  <p class="text-xs text-gray-500">Fecha de entrega estimada:</p>
-                  <p class="text-sm font-medium text-gray-700">{{ getEstimatedDeliveryDate(order.createdAt) }}</p>
-                </div>
+              @if (order.status === 'SHIPPED') {
+                <button 
+                  class="px-3 py-1 text-xs bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+                  (click)="markAsReceived(order.id)"
+                >
+                  Marcar como recibido
+                </button>
               }
             </div>
           </div>

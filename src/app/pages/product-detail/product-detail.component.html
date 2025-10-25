@@ -1,163 +1,333 @@
-<div *ngIf="loading" class="text-center py-10">Cargando...</div>
-<div *ngIf="error && !loading" class="text-center text-red-500 py-10">{{ error }}</div>
-<div *ngIf="product && !loading" class="max-w-6xl mx-auto bg-white p-8 rounded-lg  flex gap-8 my-12">
-  <!-- Galería -->
-  <div class="flex flex-col items-center w-1/2">
-    <!-- Imagen principal -->
-    <div class="w-full max-w-md mb-4 relative" style="padding-bottom: 75%;">
-      <img 
-        [src]="product.images?.[selectedImageIndex] || '/images/placeholders/product-placeholder.svg'"
-        [alt]="product.name"
-        class="absolute inset-0 w-full h-full object-contain rounded"
-        [attr.view-transition-name]="'product-image-' + product.id"
-      />
-    </div>
-    <!-- Debug: {{ selectedImageIndex }} - {{ product.images?.[selectedImageIndex] }} -->
-    
-    <!-- Carousel de imágenes -->
-    <p-carousel
-      *ngIf="product.images && product.images.length > 0"
-      [value]="imagesWithIndex"
-      [numVisible]="5"
-      [numScroll]="3"
-      [circular]="true"
-      [responsiveOptions]="[
-        { breakpoint: '1024px', numVisible: 1, numScroll: 1 },
-        { breakpoint: '768px', numVisible: 1, numScroll: 1 },
-        { breakpoint: '560px', numVisible: 1, numScroll: 1 }
-      ]"
-      styleClass="w-full custom-carousel"
-      [showIndicators]="false"
-      [showNavigators]="true"
-    >
-      <ng-template pTemplate="item" let-item>
-        <div class="flex items-center justify-center h-full px-2">
-          <img
-            [src]="item.img"
-            (click)="selectImage(item.index)"
-            [class.border-blue-500]="item.index === selectedImageIndex"
-            class="w-20 h-20 object-cover rounded cursor-pointer border-2 transition-all duration-200"
-            [style.opacity]="item.index === selectedImageIndex ? 1 : 0.7"
-          />
-        </div>
-      </ng-template>
-    </p-carousel>
+<!-- Loading State -->
+<div *ngIf="loading" class="min-h-screen flex items-center justify-center">
+  <div class="text-center">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+    <p class="text-gray-600">Cargando producto...</p>
   </div>
-  <!-- Info -->
-  <div class="flex-1">
-    <h1 class="text-3xl font-bold mb-2 flex items-center gap-3">
-      {{ product.name }}
-      <button (click)="toggleFavorite()" [class.bg-red-100]="isFavorite" class="w-10 h-10 flex items-center justify-center rounded-full border border-gray-300 hover:bg-red-200 transition-all duration-200">
-        <svg class="w-6 h-6" [attr.fill]="isFavorite ? 'red' : 'none'" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+</div>
+
+<!-- Error State -->
+<div *ngIf="error && !loading" class="min-h-screen flex items-center justify-center">
+  <div class="text-center bg-red-50 p-8 rounded-lg max-w-md mx-auto">
+    <svg class="w-16 h-16 text-red-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+    <h3 class="text-lg font-semibold text-red-800 mb-2">Error al cargar el producto</h3>
+    <p class="text-red-600">{{ error }}</p>
+  </div>
+</div>
+
+<!-- Product Detail -->
+<div *ngIf="product && !loading" class="max-w-6xl mx-auto px-4 py-8">
+  <!-- Breadcrumb -->
+  <div class="bg-white border-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <nav class="flex items-center space-x-2 text-sm text-gray-500">
+        <a href="/" class="hover:text-gray-700">Inicio</a>
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
         </svg>
-      </button>
-      <button (click)="shareWhatsApp()" class="w-10 h-10 flex items-center justify-center rounded-full border border-gray-300 hover:bg-gray-100 transition-all duration-200" title="Compartir">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path d="M4 12v2a4 4 0 004 4h8a4 4 0 004-4v-2"/>
-          <path d="M16 6l-4-4-4 4M12 2v14"/>
+        <a href="/products" class="hover:text-gray-700">Productos</a>
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
         </svg>
-      </button>
-    </h1>
-    
-    <!-- <div class="mb-2 text-gray-600"><b>SKU:</b> {{ product.sku || product._id }}</div> -->
-    <div class="mb-4 text-gray-700">{{ product.description }}</div>
-    <!-- Formulario de selección -->
-    <form [formGroup]="form" autocomplete="off">
-      <!-- Colores -->
-      <div class="mb-6">
-        <div class="font-semibold mb-1">Color</div>
-        <div class="flex gap-3">
-          <label *ngFor="let color of availableColors" class="relative cursor-pointer">
-            <input type="radio" formControlName="color" [value]="color" class="sr-only" />
-            <span [ngStyle]="{'background': color}"
-                  class="w-8 h-8 rounded-full border-2 flex items-center justify-center"
-                  [class.ring-2]="form.value.color === color"
-                  [class.ring-blue-500]="form.value.color === color">
-              <span *ngIf="form.value.color === color" class="text-white text-xs font-bold">&#10003;</span>
-            </span>
-          </label>
-        </div>
-      </div>
-      <!-- Tallas (solo si hay disponibles) -->
-      <div class="mb-6" *ngIf="availableSizes.length > 0">
-        <div class="font-semibold mb-4">Talla</div>
-        <div class="flex gap-3">
-          <label *ngFor="let size of availableSizes" class="cursor-pointer">
-            <input type="radio" formControlName="size" [value]="size" class="sr-only" />
-            <span class="px-4 py-2 border rounded"
-                  [class.bg-blue-600]="form.value.size === size"
-                  [class.text-white]="form.value.size === size"
-                  [class.border-blue-600]="form.value.size === size">
-              {{ size }}
-            </span>
-          </label>
-        </div>
-      </div>
-      <!-- Cantidad -->
-      <div class="mb-4">
-        <div class="font-semibold mb-2">Cantidad</div>
-        <div class="flex items-center ">
-          <button 
-            type="button" 
-            (click)="decreaseQty()" 
-            class="w-10 h-10 flex items-center justify-center border border-gray-300 rounded-l hover:bg-gray-50 transition-colors font-bold text-lg"
-          >
-            -
-          </button>
-          <input 
-            type="number" 
-            min="1" 
-            formControlName="quantity" 
-            class="w-16 h-10 text-center border-t border-b border-gray-300 " 
-          />
-          <button 
-            type="button" 
-            (click)="increaseQty()" 
-            class="w-10 h-10 flex items-center justify-center border border-gray-300 rounded-r hover:bg-gray-50 transition-colors font-bold text-lg"
-          >
-            +
-          </button>
-        </div>
-      </div>
-    </form>
-    <!-- Precio -->
-    <div class="mb-4 flex items-center gap-2">
-      <span class="text-2xl font-bold text-blue-700">${{ totalPrice | number:'1.2-2' }}</span>
-      <span *ngIf="product.discount && product.discount > 0" class="bg-red-500 text-white px-2 py-1 rounded text-xs">-{{ product.discount }}%</span>
-      <span *ngIf="product.oldPrice && product.oldPrice > product.price" class="line-through text-gray-400">${{ originalTotalPrice | number:'1.2-2' }}</span>
+        <span class="text-gray-900 font-medium">{{ product.name }}</span>
+      </nav>
     </div>
-    <button (click)="addToCart()" class="bg-blue-600 text-white px-8 py-3 rounded font-bold hover:bg-blue-700 transition">Agregar al carrito</button>
-    
-    <!-- Eliminar los botones de favoritos y lista de deseos antiguos -->
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-2 py-8">
+    <div class="bg-white  overflow-hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Galería de imágenes -->
+        <div class="space-y-4">
+          <!-- Imagen principal -->
+          <div class="relative group">
+            <div class="aspect-square bg-gray-100 rounded-xl overflow-hidden">
+              <img 
+                [src]="product.images?.[selectedImageIndex] || '/images/placeholders/product-placeholder.svg'"
+                [alt]="product.name"
+                class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                [attr.view-transition-name]="'product-image-' + product.id"
+              />
+            </div>
+            <!-- Badges de descuento y nuevo -->
+            <div class="absolute top-4 left-4 flex flex-col gap-2">
+              <span *ngIf="product.discount && product.discount > 0" 
+                    class="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold shadow-lg">
+                -{{ product.discount }}%
+              </span>
+              <span *ngIf="product.createdAt && isNewProduct(product.createdAt)" 
+                    class="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-bold shadow-lg">
+                NUEVO
+              </span>
+            </div>
+            <!-- Botón de zoom -->
+            <button class="absolute top-4 right-4 bg-white/80 hover:bg-white p-2 rounded-full shadow-lg transition-all duration-200 opacity-0 group-hover:opacity-100">
+              <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
+              </svg>
+            </button>
+          </div>
+          
+          <!-- Carousel de miniaturas -->
+          <div *ngIf="product.images && product.images.length > 0" class="relative ">
+            <p-carousel
+              [value]="imagesWithIndex"
+              [circular]="true"
+              [numVisible]="3"
+              styleClass=" custom-carousel "
+              [showIndicators]="false"
+              [showNavigators]="true"
+            >
+                <ng-template pTemplate="item" let-item>
+                  <div class="flex items-center justify-center h-full px-1 py-4">
+                    <div class="relative group cursor-pointer"
+                         (mouseenter)="selectImage(item.index)"
+                         (click)="selectImage(item.index)">
+                      <img
+                        [src]="item.img"
+                        [class.ring-2]="item.index === selectedImageIndex"
+                        [class.ring-blue-500]="item.index === selectedImageIndex"
+                        class="w-24 h-24 object-contain rounded-lg border-2 border-gray-200 hover:border-blue-300 transition-all duration-200"
+                        [style.opacity]="item.index === selectedImageIndex ? 1 : 0.7"
+                      />
+                      <div *ngIf="item.index === selectedImageIndex" 
+                           class="absolute inset-0 bg-blue-500/20 rounded-lg pointer-events-none"></div>
+                    </div>
+                  </div>
+                </ng-template>
+            </p-carousel>
+          </div>
+        </div>
+
+        <!-- Información del producto -->
+        <div class="space-y-6">
+          <!-- Header con título y acciones -->
+          <div class="space-y-4">
+            <div class="flex items-start justify-between">
+              <h1 class="text-3xl font-bold text-gray-900 leading-tight">{{ product.name }}</h1>
+              <div class="flex items-center gap-2 ml-4">
+                <button (click)="toggleFavorite()" 
+                        [class.text-red-500]="isFavorite"
+                        [class.text-gray-400]="!isFavorite"
+                        class="p-2 hover:bg-gray-100 rounded-full transition-all duration-200"
+                        title="Agregar a favoritos">
+                  <svg class="w-6 h-6" [attr.fill]="isFavorite ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                  </svg>
+                </button>
+                <button (click)="shareWhatsApp()" 
+                        class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-all duration-200"
+                        title="Compartir">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            
+            <!-- Rating y reviews (simulado) -->
+            <div class="flex items-center gap-4">
+              <span class="text-sm text-gray-600">SKU: {{ product.id || 'N/A' }}</span>
+            </div>
+          </div>
+
+          <!-- Precio -->
+          <div class="space-y-2">
+            <div class="flex items-baseline gap-3">
+              <span class="text-3xl font-bold text-gray-900">${{ totalPrice | number:'1.2-2' }}</span>
+              <span *ngIf="product.oldPrice && product.oldPrice > product.price" 
+                    class="text-xl text-gray-400 line-through">${{ originalTotalPrice | number:'1.2-2' }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              
+              <span *ngIf="product.discount && product.discount > 0 && originalTotalPrice" 
+                    class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium">
+                Ahorras ${{ (originalTotalPrice - totalPrice) | number:'1.2-2' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Descripción -->
+          <div class="prose max-w-none">
+            <p class="text-gray-700 leading-relaxed">{{ product.description }}</p>
+          </div>
+
+          <!-- Formulario de selección -->
+          <form [formGroup]="form" autocomplete="off" class="space-y-6">
+            <!-- Colores -->
+            <div *ngIf="availableColors.length > 0">
+              <label class="block text-sm font-semibold text-gray-900 mb-3">Color</label>
+              <div class="flex gap-3">
+                <label *ngFor="let color of availableColors" class="relative cursor-pointer group">
+                  <input type="radio" formControlName="color" [value]="color" class="sr-only" />
+                  <div class="relative">
+                    <span [ngStyle]="{'background': color}"
+                          class="w-12 h-12 rounded-full border-2 border-gray-200 flex items-center justify-center transition-all duration-200 group-hover:scale-110"
+                          [class.ring-2]="form.value.color === color"
+                          [class.ring-blue-500]="form.value.color === color"
+                          [class.ring-offset-2]="form.value.color === color">
+                      <span *ngIf="form.value.color === color" class="text-white text-sm font-bold drop-shadow-lg">✓</span>
+                    </span>
+                    <div *ngIf="form.value.color === color" 
+                         class="absolute -bottom-1 -right-1 w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
+                      <svg class="w-2 h-2 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                      </svg>
+                    </div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Tallas -->
+            <div *ngIf="availableSizes.length > 0">
+              <label class="block text-sm font-semibold text-gray-900 mb-3">Talla</label>
+              <div class="flex gap-2 flex-wrap">
+                <label *ngFor="let size of availableSizes" class="cursor-pointer">
+                  <input type="radio" formControlName="size" [value]="size" class="sr-only" />
+                  <span class="inline-flex items-center justify-center w-12 h-12 border-2 border-gray-200 rounded-lg font-medium text-sm transition-all duration-200 hover:border-blue-300 hover:bg-blue-50"
+                        [class.bg-blue-600]="form.value.size === size"
+                        [class.text-white]="form.value.size === size"
+                        [class.border-blue-600]="form.value.size === size"
+                        [class.ring-2]="form.value.size === size"
+                        [class.ring-blue-500]="form.value.size === size"
+                        [class.ring-offset-2]="form.value.size === size">
+                    {{ size }}
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Cantidad -->
+            <div>
+              <label class="block text-sm font-semibold text-gray-900 mb-3">Cantidad</label>
+              <div class="flex items-center w-fit">
+                <button 
+                  type="button" 
+                  (click)="decreaseQty()" 
+                  class="w-12 h-12 flex items-center justify-center border border-gray-300 rounded-l-lg hover:bg-gray-50 transition-colors font-bold text-lg text-gray-600 hover:text-gray-800"
+                >
+                  −
+                </button>
+                <input 
+                  type="number" 
+                  min="1" 
+                  formControlName="quantity" 
+                  class="w-16 h-12 text-center border-t border-b border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+                />
+                <button 
+                  type="button" 
+                  (click)="increaseQty()" 
+                  class="w-12 h-12 flex items-center justify-center border border-gray-300 rounded-r-lg hover:bg-gray-50 transition-colors font-bold text-lg text-gray-600 hover:text-gray-800"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Botones de acción -->
+          <div class="space-y-4">
+            <button (click)="addToCart()" 
+                    class="w-full bg-blue-600 text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+              <span class="flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01"></path>
+                </svg>
+                Agregar al carrito
+              </span>
+            </button>
+            
+            <div class="grid grid-cols-2 gap-3">
+              <button class="flex items-center justify-center gap-2 px-4 py-3 border border-gray-300 rounded-xl font-medium text-gray-700 hover:bg-gray-50 transition-all duration-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                </svg>
+                Favoritos
+              </button>
+              <button class="flex items-center justify-center gap-2 px-4 py-3 border border-gray-300 rounded-xl font-medium text-gray-700 hover:bg-gray-50 transition-all duration-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"></path>
+                </svg>
+                Compartir
+              </button>
+            </div>
+          </div>
+
+          <!-- Información adicional -->
+          <!-- <div class="border-t pt-6 space-y-4">
+            <div class="flex items-center gap-2 text-sm text-gray-600">
+              <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <span>Envío gratis en compras superiores a $50</span>
+            </div>
+            <div class="flex items-center gap-2 text-sm text-gray-600">
+              <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <span>Devolución gratuita en 30 días</span>
+            </div>
+            <div class="flex items-center gap-2 text-sm text-gray-600">
+              <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <span>Garantía de 1 año</span>
+            </div>
+          </div> -->
+        </div>
+      </div>
+    </div>
   </div>
 </div> 
 <!-- Artículos relacionados -->
-<div *ngIf="relatedProducts.length > 0" class="max-w-6xl mx-auto my-16">
-  <app-section-title title="Artículos relacionados" subtitle="Te puede interesar" />
-  <div class="mt-6">
-    <p-carousel
-      [value]="relatedProducts"
-      [numVisible]="4"
-      [numScroll]="1"
-      [circular]="true"
-      [showIndicators]="false"
-      [showNavigators]="true"
-      styleClass="w-full"
-    >
-      <ng-template pTemplate="item" let-product>
-        <div class="py-6">
-          <app-product-card
-            [id]="product.id"
-            [image]="product.images?.[0]"
-            [name]="product.name"
-            [price]="product.price"
-            [oldPrice]="product.oldPrice"
-            [isNew]="false"
-            [discount]="product.discount"
-          ></app-product-card>
-        </div>
-      </ng-template>
-    </p-carousel>
+<div *ngIf="relatedProducts.length > 0" class="bg-gray-50 py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-bold text-gray-900 mb-4">Artículos relacionados</h2>
+      <p class="text-lg text-gray-600">Te puede interesar</p>
+    </div>
+    
+    <div class="relative">
+      <p-carousel
+        [value]="relatedProducts"
+        [numVisible]="4"
+        [numScroll]="1"
+        [circular]="true"
+        [showIndicators]="false"
+        [showNavigators]="true"
+        [responsiveOptions]="[
+          { breakpoint: '1024px', numVisible: 3, numScroll: 1 },
+          { breakpoint: '768px', numVisible: 2, numScroll: 1 },
+          { breakpoint: '560px', numVisible: 1, numScroll: 1 }
+        ]"
+        styleClass="w-full custom-carousel-related"
+      >
+        <ng-template pTemplate="item" let-product>
+          <div class="px-3">
+            <app-product-card
+              [id]="product.id"
+              [image]="product.images?.[0]"
+              [name]="product.name"
+              [price]="product.price"
+              [oldPrice]="product.oldPrice"
+              [isNew]="false"
+              [discount]="product.discount"
+            ></app-product-card>
+          </div>
+        </ng-template>
+      </p-carousel>
+    </div>
+    
+    <!-- Ver más productos -->
+    <div class="text-center mt-12">
+      <a routerLink="/products" 
+      class="bg-primary text-white px-8 py-3 rounded font-bold hover:bg-primary-dark transition text-lg shadow cursor-pointer"
+      >
+        Ver Todos los productos
+      </a>
+    </div>
   </div>
 </div> 

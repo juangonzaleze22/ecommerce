@@ -12,11 +12,12 @@ import { LoginModalService } from '../../services/login-modal.service';
 import { Subject, takeUntil, startWith } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { WebSocketService } from '../../services/websocket.service.simplified';
+import { ButtonComponent } from '../button/button.component';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterModule, DropdownComponent, AutocompleteComponent, NotificationDropdownComponent, WebSocketStatusComponent],
+  imports: [CommonModule, RouterModule, DropdownComponent, AutocompleteComponent, NotificationDropdownComponent, WebSocketStatusComponent, ButtonComponent],
   templateUrl: './navbar.component.html',
   styles: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +51,14 @@ export class NavbarComponent implements OnInit, OnDestroy, AfterViewInit {
       startWith(this.auth.isAuthenticated())
     ).subscribe((isAuth: boolean) => {
       this.isAuthenticated = isAuth;
+      this.user = this.auth.getUser();
+      this.cdr.markForCheck();
+    });
+
+    // Escuchar cambios en el usuario (cuando se actualiza el perfil)
+    this.auth.userUpdated$.pipe(
+      takeUntil(this.destroy$)
+    ).subscribe(() => {
       this.user = this.auth.getUser();
       this.cdr.markForCheck();
     });

@@ -1,6 +1,6 @@
-<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+<div class="min-h-screen ">
   <!-- Header fijo -->
-  <div class="bg-white shadow-sm border-b border-gray-200">
+  <div class="bg-white   border-b border-gray-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -53,19 +53,17 @@
       
       <!-- Columna Izquierda - Información de la Orden y Agencias -->
       <div class="lg:col-span-2 space-y-6">
-        
-        <!-- Resumen de la Orden -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-          <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
-            <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+         <!--<div class="bg-white rounded-md border border-gray-200 overflow-hidden">
+          <div class=" px-6 py-4">
+            <h2 class="text-lg font-semibold  flex items-center gap-2">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
               </svg>
               Información de la Orden
             </h2>
-          </div>
+          </div> 
           
-          <div class="p-6">
+           <div class="p-6">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
               <div class="space-y-1">
                 <label class="text-sm font-medium text-gray-500">Nombre</label>
@@ -77,7 +75,6 @@
               </div>
             </div>
             
-            <!-- Monto destacado -->
             <div class="bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 rounded-xl p-6">
               <div class="flex items-center justify-between">
                 <div>
@@ -92,29 +89,32 @@
                 </div>
               </div>
             </div>
-          </div>
+          </div> 
         </div>
+      -->
 
         <!-- Agencias de Envío -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-          <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4">
+        <div class="bg-white rounded-md border border-gray-200 overflow-hidden">
+          <div class=" px-6 py-4">
             <div class="flex items-center justify-between">
-              <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+              <h2 class="text-lg font-semibold flex items-center gap-2">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                 </svg>
                 Agencias de Envío
               </h2>
-              <button 
+              <app-button
                 (click)="openAgencyModal()"
-                class="flex items-center gap-2 px-4 py-2 bg-white/20 text-white rounded-lg hover:bg-white/30 transition-colors text-sm font-medium"
+                color="primary"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div class="flex items-center gap-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                 </svg>
                 Agregar Agencia
-              </button>
+              </div>
+              </app-button>
             </div>
           </div>
           
@@ -187,9 +187,9 @@
       <!-- Columna Derecha - Datos de Pago -->
       <div class="lg:col-span-1">
         <div class="sticky top-8">
-          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-            <div class="bg-gradient-to-r from-green-600 to-emerald-600 px-6 py-4">
-              <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+          <div class="bg-white rounded-md border border-gray-200 overflow-hidden">
+            <div class=" px-6 py-4">
+              <h2 class="text-lg font-semibold  flex items-center gap-2">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
                 </svg>
@@ -197,16 +197,10 @@
               </h2>
             </div>
             
-            <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-6 space-y-6">
+            <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-6 space-y-6 py-3 pb-6">
               
               <!-- Información de Pago Móvil -->
               <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                <div class="flex items-center gap-3 mb-2">
-                  <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-                  </svg>
-                  <h3 class="font-semibold text-blue-900">Pago Móvil</h3>
-                </div>
                 <p class="text-sm text-blue-700">Procesamiento directo y seguro</p>
               </div>
               
@@ -248,27 +242,42 @@
                   formControlName="code_reference"
                 ></app-input>
               </div>
+              <div class="bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 rounded-xl p-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <label class="text-sm font-medium text-emerald-700">Total a pagar</label>
+                    <p class="text-2xl font-bold text-emerald-800">{{ ammountUSD | currency:'USD' }}</p>
+                    <p class="text-sm text-emerald-600">Incluye todos los productos</p>
+                  </div>
+                  <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center">
+                    <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                    </svg>
+                  </div>
+                </div>
+              </div>
 
               <!-- Botón de envío -->
-              <button 
-                type="submit" 
-                [disabled]="isSubmitting" 
-                class="w-full py-4 rounded-xl font-semibold text-base bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
-              >
-                <span *ngIf="!isSubmitting" class="flex items-center justify-center gap-2">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
-                  </svg>
-                  Procesar Pago Móvil
-                </span>
-                <span *ngIf="isSubmitting" class="flex items-center justify-center gap-2">
-                  <svg class="animate-spin w-5 h-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Procesando...
-                </span>
-              </button>
+               <div class="mt-4">
+                 <app-button 
+                   type="submit" 
+                   [disabled]="isSubmitting" 
+                   color="primary"
+                   [fullWidth]="true"
+                   customClass="mt-4"
+                 >
+                   <span *ngIf="!isSubmitting" class="flex items-center justify-center gap-2">
+                     Procesar Pago
+                   </span>
+                   <span *ngIf="isSubmitting" class="flex items-center justify-center gap-2">
+                     <svg class="animate-spin w-5 h-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                     </svg>
+                     Procesando...
+                   </span>
+                 </app-button>
+               </div>
             </form>
           </div>
 

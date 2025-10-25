@@ -7,6 +7,7 @@ import { PaginationComponent } from '../../../components/pagination/pagination.c
 import { ToastHostComponent } from '../../../components/toast/toast-host.component';
 import { ConfirmationModalComponent, ConfirmationModalData } from '../../../components/confirmation-modal/confirmation-modal.component';
 import { OrderDetailModalComponent } from '../../../components/order-detail-modal/order-detail-modal.component';
+import { DateTimeDisplayComponent } from '../../../components/date-time-display/date-time-display.component';
 import { FormsModule } from '@angular/forms';
 import { Order, PaginatedOrdersResponse, OrderStatus, PaymentValidationStatus } from '../../../interfaces/order.interfaces';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
@@ -14,7 +15,7 @@ import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [CommonModule, PaginationComponent, ToastHostComponent, ConfirmationModalComponent, OrderDetailModalComponent, FormsModule],
+  imports: [CommonModule, PaginationComponent, ToastHostComponent, ConfirmationModalComponent, OrderDetailModalComponent, DateTimeDisplayComponent, FormsModule],
   templateUrl: './orders.component.html',
   styles: []
 })

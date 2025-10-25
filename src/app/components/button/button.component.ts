@@ -18,7 +18,8 @@ import { CommonModule } from '@angular/common';
         'bg-yellow-300 text-yellow-100 cursor-not-allowed opacity-60': color === 'warning' && disabled,
         'px-6 py-2 rounded-lg font-medium transition-all duration-200 ease-in-out': true,
         'w-full': fullWidth,
-        'transform active:scale-95': !disabled
+        'transform active:scale-95': !disabled,
+         customClass
       }"
       [type]="type"
       [disabled]="disabled"
@@ -42,6 +43,7 @@ export class ButtonComponent {
   @Input() name?: string;
   @Input() autofocus?: boolean;
   @Input() fullWidth?: boolean;
+  @Input() customClass?: string;
 
   computeTextColor(): string | null {
     if (this.color === 'primary') {

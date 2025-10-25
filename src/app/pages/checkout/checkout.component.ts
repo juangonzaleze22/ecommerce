@@ -21,11 +21,12 @@ import {
   PaymentInfo,
   AgencyInfo
 } from '../../interfaces/order.interfaces';
+import { ButtonComponent } from "../../components/button/button.component";
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, InputComponent, SelectComponent, AgencySelectorModalComponent, AgencyCardComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, InputComponent, SelectComponent, AgencySelectorModalComponent, AgencyCardComponent, ButtonComponent],
   templateUrl: './checkout.component.html',
   styleUrls: ['./checkout.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

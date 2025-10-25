@@ -3,8 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Agency, AgencyService } from '../../services/agency.service';
-// Importación dinámica de Leaflet para evitar problemas en SSR
-type LeafletModule = any;
+import { MapService, AgencyData } from '../../services/map.service';
 import { ButtonComponent } from '../button/button.component';
 import { DialogModule } from 'primeng/dialog';
 
@@ -230,12 +229,13 @@ export class AgencySelectorModalComponent implements OnInit, OnDestroy, OnChange
   selectedStateFilter = '';
   loading = false;
 
-  private L?: LeafletModule;
+  private L?: any;
   private map?: any;
   private markersLayer?: any;
 
   constructor(
     private agencyService: AgencyService,
+    private mapService: MapService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -334,7 +334,7 @@ export class AgencySelectorModalComponent implements OnInit, OnDestroy, OnChange
     const agenciesInState = this.agencies.filter(a => a.estado_id === stateId);
     const coords = agenciesInState
       .map(a => [Number(a.latitud), Number(a.longitud)] as [number, number])
-      .filter(([lat, lng]) => this.isValidLatLng(lat, lng));
+      .filter(([lat, lng]) => this.mapService.isValidLatLng(lat, lng));
     if (coords.length === 0) return;
     const avgLat = coords.reduce((sum, [lat]) => sum + lat, 0) / coords.length;
     const avgLng = coords.reduce((sum, [, lng]) => sum + lng, 0) / coords.length;
@@ -357,7 +357,7 @@ export class AgencySelectorModalComponent implements OnInit, OnDestroy, OnChange
       // Enfocar en la agencia seleccionada con zoom cercano
       const lat = Number(agency.latitud);
       const lng = Number(agency.longitud);
-      if (this.map && this.isValidLatLng(lat, lng)) {
+      if (this.map && this.mapService.isValidLatLng(lat, lng)) {
         this.map.setView([lat, lng], 14, { animate: true });
       }
     }
@@ -374,7 +374,7 @@ export class AgencySelectorModalComponent implements OnInit, OnDestroy, OnChange
     this.close.emit();
   }
 
-  private ensureMapInitialized(retryCount: number = 0) {
+  private async ensureMapInitialized(retryCount: number = 0) {
     if (this.map || !this.mapContainer?.nativeElement) {
       // Ya existe o aún no está en DOM
       if (this.map) {
@@ -386,59 +386,35 @@ export class AgencySelectorModalComponent implements OnInit, OnDestroy, OnChange
       return;
     }
 
-    // Cargar Leaflet dinámicamente desde CDN solo en cliente
-    if (!this.L) {
-      if (typeof window === 'undefined' || typeof document === 'undefined') return;
-      const existing = document.getElementById('leaflet-js') as HTMLScriptElement | null;
-      const assignAndContinue = () => {
-        // @ts-ignore
-        this.L = (window as any).L;
-        if (this.L) this.ensureMapInitialized(retryCount);
-      };
-      if (existing) {
-        assignAndContinue();
+    try {
+      // Esperar a que Leaflet esté disponible usando el servicio
+      await this.mapService.waitForLeaflet();
+      this.L = this.mapService.getLeaflet();
+
+      // Esperar a que el contenedor tenga tamaño visible (altura > 0)
+      const el = this.mapContainer.nativeElement;
+      const hasSize = el.offsetWidth > 0 && el.offsetHeight > 0;
+      if (!hasSize) {
+        if (retryCount < 10) {
+          setTimeout(() => this.ensureMapInitialized(retryCount + 1), 100);
+        }
         return;
       }
-      const script = document.createElement('script');
-      script.id = 'leaflet-js';
-      script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-      script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
-      script.crossOrigin = '';
-      script.async = true;
-      script.onload = () => assignAndContinue();
-      document.head.appendChild(script);
-      return;
+
+      // Crear el mapa usando el servicio
+      this.map = this.mapService.createMap(this.mapContainer.nativeElement, {
+        center: [7.5, -66.5],
+        zoom: 5
+      });
+
+      this.markersLayer = this.L.layerGroup().addTo(this.map);
+      this.refreshMarkers();
+      this.fitToMarkers();
+      // Asegurar tamaño correcto tras renderizar
+      setTimeout(() => this.map?.invalidateSize(), 150);
+    } catch (error) {
+      console.error('Error al inicializar el mapa:', error);
     }
-
-    // Esperar a que el contenedor tenga tamaño visible (altura > 0)
-    const el = this.mapContainer.nativeElement;
-    const hasSize = el.offsetWidth > 0 && el.offsetHeight > 0;
-    if (!hasSize) {
-      if (retryCount < 10) {
-        setTimeout(() => this.ensureMapInitialized(retryCount + 1), 100);
-      }
-      return;
-    }
-
-    // Crear iconos personalizados
-    this.createCustomIcons();
-
-    this.map = this.L.map(this.mapContainer.nativeElement, {
-      center: [7.5, -66.5],
-      zoom: 5,
-      zoomControl: true
-    });
-
-    this.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '© OpenStreetMap'
-    }).addTo(this.map);
-
-    this.markersLayer = this.L.layerGroup().addTo(this.map);
-    this.refreshMarkers();
-    this.fitToMarkers();
-    // Asegurar tamaño correcto tras renderizar
-    setTimeout(() => this.map?.invalidateSize(), 150);
   }
 
   private destroyMap() {
@@ -463,26 +439,22 @@ export class AgencySelectorModalComponent implements OnInit, OnDestroy, OnChange
     for (const agency of this.selectedAgencies) {
       const lat = Number(agency.latitud);
       const lng = Number(agency.longitud);
-      if (!this.isValidLatLng(lat, lng)) continue;
+      if (!this.mapService.isValidLatLng(lat, lng)) continue;
       
-      // Usar el icono personalizado MRW
-      const icon = (this as any).customIcon || undefined;
-      const marker = this.L.marker([lat, lng], { icon });
-      marker.bindPopup(`
-        <div class="p-2">
-          <div class="mb-2">
-            <strong>${this.escapeHtml(agency.nombre)}</strong><br>
-            <span class="text-xs text-gray-600">${this.escapeHtml(agency.estado)}</span><br>
-            <span class="text-xs text-gray-500">${this.escapeHtml(agency.direccion)}</span>
-          </div>
+      // Crear popup personalizado con botón de quitar
+      const popupContent = this.mapService.createAgencyPopup(agency) + `
+        <div class="mt-3 pt-2 border-t border-gray-200">
           <button 
             onclick="window.removeAgencyFromMap(${agency.agencia_id})"
-            class="bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1 rounded transition-colors"
+            class="w-full px-3 py-2 bg-red-500 text-white text-xs rounded hover:bg-red-600 transition-colors"
           >
-            Quitar agencia
+            Quitar de selección
           </button>
         </div>
-      `);
+      `;
+
+      // Crear marcador usando el servicio
+      const marker = this.mapService.createMRWMarker(this.map, lat, lng, popupContent);
       marker.addTo(this.markersLayer);
     }
   }
@@ -491,7 +463,7 @@ export class AgencySelectorModalComponent implements OnInit, OnDestroy, OnChange
     if (!this.map) return;
     const validCoords = this.selectedAgencies
       .map(a => [Number(a.latitud), Number(a.longitud)] as [number, number])
-      .filter(([lat, lng]) => this.isValidLatLng(lat, lng));
+      .filter(([lat, lng]) => this.mapService.isValidLatLng(lat, lng));
 
     if (validCoords.length === 0) {
       this.map.setView([7.5, -66.5], 5);
@@ -501,31 +473,12 @@ export class AgencySelectorModalComponent implements OnInit, OnDestroy, OnChange
     this.map.fitBounds(bounds, { padding: [20, 20] });
   }
 
-  private isValidLatLng(lat: number, lng: number): boolean {
-    return Number.isFinite(lat) && Number.isFinite(lng) && lat <= 90 && lat >= -90 && lng <= 180 && lng >= -180;
-  }
 
   private escapeHtml(text: string): string {
     const map: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
     return text.replace(/[&<>"']/g, (m) => map[m]);
   }
 
-  // Crear iconos personalizados para los marcadores
-  createCustomIcons() {
-    // Crear icono personalizado usando la imagen MRW
-    const customIcon = this.L.icon({
-      iconUrl: 'mrw-pin.png',
-      iconSize: [60, 60], // Tamaño del icono
-      iconAnchor: [26, 40], // Punto de anclaje (centro del icono)
-      popupAnchor: [0, -40], // Posición del popup relativa al icono
-      shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-      shadowSize: [41, 41],
-      shadowAnchor: [12, 41]
-    });
-
-    // Guardar el icono personalizado
-    (this as any).customIcon = customIcon;
-  }
 
   // Método global para ser llamado desde el popup del mapa
   removeAgencyFromMap(agencyId: number) {

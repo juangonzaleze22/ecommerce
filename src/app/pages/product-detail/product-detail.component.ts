@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ProductService } from '../../services/product.service';
 import { CartService } from '../../services/cart.service';
@@ -8,33 +8,25 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angul
 import { CarouselModule } from 'primeng/carousel';
 import { Subject, takeUntil } from 'rxjs';
 import { ToastService } from '../../services/toast.service';
-import { SectionTitleComponent } from '../../components/section-title/section-title.component';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
 
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, CarouselModule, SectionTitleComponent, ProductCardComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, CarouselModule, ProductCardComponent, RouterModule],
   templateUrl: './product-detail.component.html',
   styles: [`
-    .custom-carousel ::ng-deep .p-carousel-items-container {
-      gap: 0.5rem;
-    }
-    
-    .custom-carousel ::ng-deep .p-carousel-item {
-      padding: 0 0.25rem;
+   
+    input[type="number"] {
+      -moz-appearance: textfield;
     }
 
-    /* Quitar flechitas del input number */
     input[type="number"]::-webkit-outer-spin-button,
     input[type="number"]::-webkit-inner-spin-button {
       -webkit-appearance: none;
       margin: 0;
     }
-
-    input[type="number"] {
-      -moz-appearance: textfield;
-    }
+    
   `],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -158,8 +150,10 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   }
 
   selectImage(idx: number) {
-    this.selectedImageIndex = idx;
-    this.cdr.markForCheck();
+    if (this.selectedImageIndex !== idx) {
+      this.selectedImageIndex = idx;
+      this.cdr.detectChanges(); // Usar detectChanges para forzar la actualización inmediata
+    }
   }
 
   increaseQty() {
@@ -230,6 +224,14 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     mensaje += `%0A${url}`;
     const whatsappUrl = `https://wa.me/?text=${mensaje}`;
     window.open(whatsappUrl, '_blank');
+  }
+
+  isNewProduct(createdAt: Date): boolean {
+    const now = new Date();
+    const productDate = new Date(createdAt);
+    const diffTime = Math.abs(now.getTime() - productDate.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays <= 30; // Considerar nuevo si tiene menos de 30 días
   }
 
   ngOnDestroy() {

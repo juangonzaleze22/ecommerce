@@ -29,6 +29,16 @@ export interface UserResponseData {
   role: string;
   profileImage?: string;
   profileImageUrl?: string;
+  shippingAgencies?: Array<{
+    agencia_id: number;
+    estado_id: number;
+    nombre: string;
+    codigo: string;
+    direccion: string;
+    latitud: string;
+    longitud: string;
+    estado: string;
+  }>;
   createdAt?: string;
   updatedAt?: string;
 }

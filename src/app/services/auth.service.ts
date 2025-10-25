@@ -14,6 +14,9 @@ export class AuthService {
   private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private isAuthenticatedSubject = new BehaviorSubject<boolean>(false);
   public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
+  
+  private userUpdatedSubject = new BehaviorSubject<void>(undefined);
+  public userUpdated$ = this.userUpdatedSubject.asObservable();
 
   constructor(private http: HttpClient, private router: Router) { 
     // Solo inicializar en el navegador para evitar problemas con SSR
@@ -158,5 +161,22 @@ export class AuthService {
   register(data: { name: string; email: string; password: string; phone: string; profileImage?: File | null; shippingAgencies?: Array<ShippingAgency> }): Observable<any> {  
     const formData = data;
     return this.http.post(`${environment.apiUrl}/auth/register`, formData);
+  }
+
+  updateProfile(data: { name: string; phone: string; profileImage?: File | null }): Observable<any> {
+    const formData = new FormData();
+    formData.append('name', data.name);
+    formData.append('phone', data.phone);
+
+    if (data.profileImage) {
+      formData.append('profileImage', data.profileImage);
+    }
+
+    return this.http.put(`${environment.apiUrl}/auth/profile`, formData);
+  }
+
+  // Método para notificar que el usuario se actualizó
+  notifyUserUpdated() {
+    this.userUpdatedSubject.next();
   }
 } 

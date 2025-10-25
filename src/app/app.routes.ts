@@ -13,7 +13,8 @@ export const routes: Routes = [
       { path: 'cart', loadComponent: () => import('./pages/cart/cart.component').then(m => m.CartComponent) },
       { path: 'checkout', loadComponent: () => import('./pages/checkout/checkout.component').then(m => m.CheckoutComponent) },
       { path: 'my-orders', loadComponent: () => import('./pages/my-orders/my-orders.component').then(m => m.MyOrdersComponent) },
-      {
+      { path: 'profile', loadComponent: () => import('./pages/profile/profile.component').then(m => m.ProfileComponent) },
+      { 
         path: 'product/:id',
         component: ProductDetailComponent },
     ]

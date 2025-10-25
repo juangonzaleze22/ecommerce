@@ -30,8 +30,21 @@
           <div class="flex-1">
             <h3 class="text-lg font-semibold text-gray-800 mb-2">{{ item.product.name }}</h3>
             <div class="text-sm text-gray-600 mb-2">
-              <span *ngIf="item.selectedColor" class="mr-4">Color: {{ item.selectedColor }}</span>
-              <span *ngIf="item.selectedSize">Talla: {{ item.selectedSize }}</span>
+              <div *ngIf="item.selectedColor" class="flex items-center gap-2 mr-4">
+                <span>Color:</span>
+                <div class="flex items-center gap-2">
+                  <div 
+                    class="w-4 h-4 rounded-full border-2 border-gray-300 shadow-sm"
+                    [style.background-color]="item.selectedColor"
+                    [title]="item.selectedColor"
+                  ></div>
+                  <!-- <span class="text-gray-700 font-medium">{{ item.selectedColor }}</span> -->
+                </div>
+              </div>
+              <span *ngIf="item.selectedSize" class="flex items-center gap-2">
+                <span>Talla:</span>
+                <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded-md text-xs font-medium">{{ item.selectedSize }}</span>
+              </span>
             </div>
             <div class="flex items-center gap-4">
               <div class="flex items-center gap-2">
