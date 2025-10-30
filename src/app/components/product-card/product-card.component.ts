@@ -22,7 +22,18 @@ import { ToastService } from '../../services/toast.service';
         @if (isHot && !discount && !isNew) {
           <span class="absolute top-2 left-2 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-bold shadow-lg z-20">HOT</span>
         }
-        <img [src]="image" [alt]="name" class="object-contain w-full h-full transition-transform duration-300 group-hover:scale-105" style="max-width:400px; max-height:400px;" [attr.view-transition-name]="'product-image-' + id" />
+        <img 
+          [src]="image || '/images/placeholders/product-placeholder.svg'" 
+          [alt]="name" 
+          width="400" 
+          height="400" 
+          sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+          loading="lazy"
+          decoding="async"
+          class="object-contain w-full h-full transition-transform duration-300 group-hover:scale-105" 
+          style="max-width:100%; max-height:100%; width:auto; height:auto;"
+          [attr.view-transition-name]="'product-image-' + id" 
+        />
         <div class="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity z-30">
           <button (click)="toggleFavorite($event)" [class.bg-red-100]="isFavorite" class="flex items-center justify-center w-10 h-10 bg-white rounded-full shadow hover:bg-red-200 transition" title="Agregar a favoritos">
             <svg class="w-5 h-5" [attr.fill]="isFavorite ? 'red' : 'none'" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 21.364l-7.682-7.682a4.5 4.5 0 010-6.364z"/></svg>

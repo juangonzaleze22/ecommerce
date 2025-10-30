@@ -13,7 +13,17 @@ import { ToastService } from '../../services/toast.service';
     <div class="flex bg-white rounded-lg shadow overflow-hidden mb-4">
       <!-- Imagen y badge -->
       <a class="relative w-60 flex-shrink-0 flex flex-col items-center justify-center p-4" [routerLink]="['/product', product.id]">
-        <img [src]="product.images && product.images.length > 0 ? product.images[0] : '/public/images/placeholders/product-placeholder.svg'" [alt]="product.name || ''" class="w-44 h-44 object-contain rounded-lg bg-gray-100" [attr.view-transition-name]="'product-image-' + product.id">
+        <img 
+          [src]="product.images && product.images.length > 0 ? product.images[0] : '/public/images/placeholders/product-placeholder.svg'" 
+          [alt]="product.name || ''" 
+          width="176" 
+          height="176" 
+          sizes="240px"
+          loading="lazy"
+          decoding="async"
+          class="w-44 h-44 object-contain rounded-lg bg-gray-100" 
+          [attr.view-transition-name]="'product-image-' + product.id"
+        >
         <span *ngIf="product.discount && product.discount > 0" class="absolute top-4 left-4 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded">-{{ product.discount }}%</span>
         <span *ngIf="false" class="absolute bottom-4 left-4 bg-white text-red-600 text-xs font-bold px-2 py-1 rounded flex items-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3"></path><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"></circle></svg> ODD 00:00:00</span>
       </a>
