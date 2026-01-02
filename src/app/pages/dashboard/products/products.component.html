@@ -54,10 +54,24 @@
 
     <!-- Categorías -->
     <div class="bg-white rounded-lg shadow p-4">
-      <h3 class="font-semibold mb-2">Categorías</h3>
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-semibold">Categorías</h3>
+        <button 
+          *ngIf="selectedCategories.length > 0"
+          (click)="clearCategory()"
+          class="text-xs text-blue-600 hover:text-blue-800"
+        >
+          Limpiar
+        </button>
+      </div>
       <div class="space-y-1">
         <label *ngFor="let category of categories" class="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" [checked]="selectedCategory === category.id" (change)="selectedCategory = category.id; onCategoryChange()" class="accent-blue-600">
+          <input 
+            type="checkbox" 
+            [checked]="selectedCategories.includes(category.id)"
+            (change)="onCategoryChange(category.id, $any($event.target).checked)"
+            class="accent-blue-600"
+          >
           <span>{{ category.name }}</span>
         </label>
       </div>
@@ -127,7 +141,7 @@
             (change)="selectedSort = 'asc'; onSortChange()" 
             class="text-blue-600 focus:ring-blue-500"
           >
-          <span class="text-sm">Menor a mayor</span>
+          <span class="text-sm">Mayor a menor</span>
         </label>
         <label class="flex items-center gap-2 cursor-pointer">
           <input 
@@ -138,7 +152,7 @@
             (change)="selectedSort = 'desc'; onSortChange()" 
             class="text-blue-600 focus:ring-blue-500"
           >
-          <span class="text-sm">Mayor a menor</span>
+          <span class="text-sm">Menor a mayor</span>
         </label>
       </div>
     </div>
@@ -255,9 +269,9 @@
             Estado: {{ activeFilter ? 'Activos' : 'Inactivos' }}
             <button (click)="clearActiveFilter()" class="ml-1 text-green-600 hover:text-green-800">×</button>
           </span>
-          <span *ngIf="selectedCategory" class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-            Categoría: {{ getCategoryNameById(selectedCategory) }}
-            <button (click)="clearCategory()" class="ml-1 text-green-600 hover:text-green-800">×</button>
+          <span *ngFor="let categoryId of selectedCategories" class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+            Categoría: {{ getCategoryNameById(categoryId) }}
+            <button (click)="onCategoryChange(categoryId, false)" class="ml-1 text-green-600 hover:text-green-800">×</button>
           </span>
           <span *ngIf="selectedStatus" class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
             Estado: {{ selectedStatus === 'in-stock' ? 'En stock' : 'Sin stock' }}
@@ -326,9 +340,6 @@
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Stock
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Estado
-                </th>
                 <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Acciones
                 </th>
@@ -336,7 +347,7 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
               <tr *ngFor="let product of products; trackBy: trackByProductId" class="hover:bg-gray-50">
-                <td class="px-6 py-4 whitespace-nowrap">
+                <td class="px-6 py-4 ">
                   <div class="flex items-center">
                     <label class="flex items-center cursor-pointer mr-3">
                       <div class="relative">
@@ -372,38 +383,33 @@
                     </div>
                     <div class="ml-4">
                       <div class="text-sm font-medium text-gray-900">{{ product.name }}</div>
-                      <div class="text-sm text-gray-500">{{ product.description }}</div>
+                      <div class="text-sm text-gray-500 line-clamp-2">{{ product.description }}</div>
                     </div>
                   </div>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap">
+                <td class="px-6 py-4 ">
                   <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
                     {{ getCategoryName(product) || 'Sin categoría' }}
                   </span>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <td class="px-6 py-4  text-sm text-gray-900">
                   {{ product.price | currency:'USD' }}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {{ product.stock }}
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <span 
-                    class="inline-flex px-2 py-1 text-xs font-semibold rounded-full"
-                    [class]="product.stock > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
-                  >
-                    {{ product.stock > 0 ? 'En Stock' : 'Sin Stock' }}
+                <td class="px-6 py-4  text-sm text-gray-900">
+                  <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full"
+                    [class]="product.stock > 50 ? 'bg-green-100 text-green-800' : product.stock > 25 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'">
+                    {{ product.stock }}
                   </span>
                 </td>
 
-                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <td class="px-6 py-4  text-right text-sm font-medium">
                   <div class="flex justify-end space-x-2">
-                    <button class="text-blue-600 hover:text-blue-900">
+                   <!--  <button class="text-blue-600 hover:text-blue-900">
                       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                       </svg>
-                    </button>
+                    </button> -->
                     <button 
                       (click)="editProduct(product.id || '')"
                       class="text-yellow-600 hover:text-yellow-900">

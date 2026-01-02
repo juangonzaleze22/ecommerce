@@ -37,22 +37,25 @@
   </div>
 
   <div class="max-w-7xl mx-auto px-4 sm:px-2 py-8">
-    <div class="bg-white  overflow-hidden">
+    <div class="bg-white overflow-hidden">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- Galería de imágenes -->
         <div class="space-y-4">
-          <!-- Imagen principal -->
+          <!-- Imagen principal con zoom -->
           <div class="relative group">
-            <div class="aspect-square bg-gray-100 rounded-xl overflow-hidden">
-              <img 
-                [src]="product.images?.[selectedImageIndex] || '/images/placeholders/product-placeholder.svg'"
-                [alt]="product.name"
-                class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                [attr.view-transition-name]="'product-image-' + product.id"
-              />
+            <div class="aspect-square bg-gray-100 rounded-xl overflow-hidden relative">
+              <lib-ngx-image-zoom
+                [thumbImage]="product.images?.[selectedImageIndex] || '/images/placeholders/product-placeholder.svg'"
+                [fullImage]="product.images?.[selectedImageIndex] || '/images/placeholders/product-placeholder.svg'"
+                [magnification]="2.5"
+                [enableLens]="true"
+                [zoomMode]="'hover'"
+                [enableScrollZoom]="true"
+                [altText]="product.name"
+              ></lib-ngx-image-zoom>
             </div>
             <!-- Badges de descuento y nuevo -->
-            <div class="absolute top-4 left-4 flex flex-col gap-2">
+            <div class="absolute top-4 left-4 flex gap-2 z-10">
               <span *ngIf="product.discount && product.discount > 0" 
                     class="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold shadow-lg">
                 -{{ product.discount }}%
@@ -62,42 +65,71 @@
                 NUEVO
               </span>
             </div>
-            <!-- Botón de zoom -->
-            <button class="absolute top-4 right-4 bg-white/80 hover:bg-white p-2 rounded-full shadow-lg transition-all duration-200 opacity-0 group-hover:opacity-100">
-              <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
-              </svg>
-            </button>
           </div>
           
-          <!-- Carousel de miniaturas -->
-          <div *ngIf="product.images && product.images.length > 0" class="relative ">
-            <p-carousel
-              [value]="imagesWithIndex"
-              [circular]="true"
-              [numVisible]="3"
-              styleClass=" custom-carousel "
-              [showIndicators]="false"
-              [showNavigators]="true"
-            >
-                <ng-template pTemplate="item" let-item>
-                  <div class="flex items-center justify-center h-full px-1 py-4">
-                    <div class="relative group cursor-pointer"
-                         (mouseenter)="selectImage(item.index)"
-                         (click)="selectImage(item.index)">
-                      <img
-                        [src]="item.img"
-                        [class.ring-2]="item.index === selectedImageIndex"
-                        [class.ring-blue-500]="item.index === selectedImageIndex"
-                        class="w-24 h-24 object-contain rounded-lg border-2 border-gray-200 hover:border-blue-300 transition-all duration-200"
-                        [style.opacity]="item.index === selectedImageIndex ? 1 : 0.7"
-                      />
-                      <div *ngIf="item.index === selectedImageIndex" 
-                           class="absolute inset-0 bg-blue-500/20 rounded-lg pointer-events-none"></div>
-                    </div>
+          <!-- Grid de miniaturas -->
+          <div *ngIf="product.images && product.images.length > 0" class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-gray-600">{{ selectedImageIndex + 1 }} / {{ product.images.length }}</span>
+              <span *ngIf="product.images.length > 6" class="text-xs text-gray-500">Desliza para ver más</span>
+            </div>
+            <div class="relative group">
+              <div 
+                id="thumbnails-container"
+                class="flex gap-2.5 overflow-x-auto pb-2 scrollbar-hide scroll-smooth"
+                [style.scroll-behavior]="'smooth'">
+                <div 
+                  *ngFor="let img of product.images; let i = index"
+                  class="relative flex-shrink-0 cursor-pointer"
+                  (click)="selectImage(i)"
+                  (mouseenter)="selectImage(i)">
+                  <div class="w-24 h-24 bg-gray-50 rounded-lg overflow-hidden border-2 transition-all duration-200 flex items-center justify-center"
+                       [class.border-blue-500]="i === selectedImageIndex"
+                       [class.border-gray-300]="i !== selectedImageIndex"
+                       [class.shadow-md]="i === selectedImageIndex"
+                       [class.shadow-sm]="i !== selectedImageIndex"
+                       [class.hover:border-blue-400]="i !== selectedImageIndex"
+                       [class.hover:scale-105]="i !== selectedImageIndex">
+                    <img
+                      [src]="img"
+                      [alt]="product.name + ' - Imagen ' + (i + 1)"
+                      width="96"
+                      height="96"
+                      class="w-full h-full object-contain rounded-lg transition-all duration-200"
+                      [class.opacity-60]="i !== selectedImageIndex"
+                      [class.opacity-100]="i === selectedImageIndex"
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </div>
-                </ng-template>
-            </p-carousel>
+                  <div *ngIf="i === selectedImageIndex" 
+                       class="absolute inset-0 bg-blue-500/5 rounded-lg pointer-events-none ring-2 ring-blue-500/20"></div>
+                </div>
+              </div>
+              <!-- Botones de navegación si hay más de 6 imágenes -->
+              <div *ngIf="product.images.length > 6" class="absolute top-1/2 -translate-y-1/2 left-0 -left-4 z-10 pointer-events-none">
+                <button
+                  (click)="scrollThumbnails('left')"
+                  type="button"
+                  class="bg-white/95 backdrop-blur-sm shadow-md rounded-full p-2 hover:bg-white hover:shadow-lg transition-all opacity-70 hover:opacity-100 hover:scale-110 pointer-events-auto"
+                  aria-label="Anterior">
+                  <svg class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                  </svg>
+                </button>
+              </div>
+              <div *ngIf="product.images.length > 6" class="absolute top-1/2 -translate-y-1/2 right-0 -right-4 z-10 pointer-events-none">
+                <button
+                  (click)="scrollThumbnails('right')"
+                  type="button"
+                  class="bg-white/95 backdrop-blur-sm shadow-md rounded-full p-2 hover:bg-white hover:shadow-lg transition-all opacity-70 hover:opacity-100 hover:scale-110 pointer-events-auto"
+                  aria-label="Siguiente">
+                  <svg class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -281,7 +313,7 @@
       </div>
     </div>
   </div>
-</div> 
+</div>
 <!-- Artículos relacionados -->
 <div *ngIf="relatedProducts.length > 0" class="bg-gray-50 py-16">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -36,7 +36,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   currentPage = 1;
   itemsPerPage = 10;
   searchQuery = '';
-  selectedCategory: string = '';
+  selectedCategories: string[] = [];
   selectedStatus = '';
   selectedSort = '';
   selectedColors: string[] = [];
@@ -113,10 +113,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
       inStock = false;
     }
 
+    // Si hay múltiples categorías seleccionadas, no usar filtro del servidor para permitir filtrado múltiple
+    // Si solo hay una, usarla en el servidor para mejor rendimiento
+    const categoryForServer = this.selectedCategories.length === 1 ? this.selectedCategories[0] : undefined;
+    
     this.productService.getProductsPaginated({
       page: this.currentPage,
       limit: this.itemsPerPage,
-      category: this.selectedCategory || undefined,
+      category: categoryForServer,
       search: this.searchQuery || undefined,
       inStock: inStock,
       sortPrice: this.selectedSort || undefined,
@@ -174,6 +178,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
   // Aplicar filtros del lado del cliente
   applyClientSideFilters(products: Product[]): Product[] {
     let filtered = products;
+
+    // Filtrar por categorías múltiples (si hay múltiples seleccionadas o ninguna fue usada en el servidor)
+    if (this.selectedCategories.length > 0) {
+      filtered = filtered.filter(product => {
+        let productCategoryId = '';
+        if (typeof product.category === 'string') {
+          productCategoryId = product.category;
+        } else if (product.category && typeof product.category === 'object' && 'id' in product.category) {
+          productCategoryId = product.category.id;
+        }
+        return this.selectedCategories.includes(productCategoryId);
+      });
+    }
 
     // Filtrar por colores
     if (this.selectedColors.length > 0) {
@@ -264,7 +281,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.searchSubject.next(this.searchQuery);
   }
 
-  onCategoryChange() {
+  onCategoryChange(categoryId: string, isChecked: boolean) {
+    if (isChecked) {
+      if (!this.selectedCategories.includes(categoryId)) {
+        this.selectedCategories.push(categoryId);
+      }
+    } else {
+      this.selectedCategories = this.selectedCategories.filter(id => id !== categoryId);
+    }
     this.currentPage = 1;
     this.loadProducts();
   }
@@ -326,7 +350,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   // Métodos para limpiar filtros
   clearFilters() {
     this.searchQuery = '';
-    this.selectedCategory = '';
+    this.selectedCategories = [];
     this.selectedStatus = '';
     this.selectedSort = '';
     this.selectedColors = [];
@@ -343,7 +367,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   clearCategory() {
-    this.selectedCategory = '';
+    this.selectedCategories = [];
     this.currentPage = 1;
     this.loadProducts();
   }
@@ -368,7 +392,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   // Verificar si hay filtros activos
   hasActiveFilters(): boolean {
-    return !!(this.searchQuery || this.selectedCategory || this.selectedStatus || this.selectedSort || this.selectedColors.length > 0 || this.selectedBrands.length > 0 || this.activeFilter !== undefined);
+    return !!(this.searchQuery || this.selectedCategories.length > 0 || this.selectedStatus || this.selectedSort || this.selectedColors.length > 0 || this.selectedBrands.length > 0 || this.activeFilter !== undefined);
   }
 
   // Obtener nombre de categoría por ID

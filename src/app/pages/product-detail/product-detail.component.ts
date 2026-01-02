@@ -9,11 +9,12 @@ import { CarouselModule } from 'primeng/carousel';
 import { Subject, takeUntil } from 'rxjs';
 import { ToastService } from '../../services/toast.service';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
+import { NgxImageZoomModule } from 'ngx-image-zoom';
 
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, CarouselModule, ProductCardComponent, RouterModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, CarouselModule, ProductCardComponent, RouterModule, NgxImageZoomModule],
   templateUrl: './product-detail.component.html',
   styles: [`
    
@@ -25,6 +26,40 @@ import { ProductCardComponent } from '../../components/product-card/product-card
     input[type="number"]::-webkit-inner-spin-button {
       -webkit-appearance: none;
       margin: 0;
+    }
+    
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    
+    :host ::ng-deep lib-ngx-image-zoom {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    
+    :host ::ng-deep lib-ngx-image-zoom .ngxImageZoomContainer {
+      width: 100%;
+      height: 100%;
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+    
+    :host ::ng-deep lib-ngx-image-zoom .ngxImageZoomThumbnail {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 0.75rem;
+    }
+    
+    :host ::ng-deep lib-ngx-image-zoom .zoom-lens {
+      border-radius: 50%;
+      border: 2px solid rgba(59, 130, 246, 0.5);
     }
     
   `],
@@ -152,8 +187,29 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   selectImage(idx: number) {
     if (this.selectedImageIndex !== idx) {
       this.selectedImageIndex = idx;
-      this.cdr.detectChanges(); // Usar detectChanges para forzar la actualización inmediata
+      this.scrollToThumbnail(idx);
+      this.cdr.detectChanges();
     }
+  }
+
+  scrollThumbnails(direction: 'left' | 'right') {
+    const container = document.getElementById('thumbnails-container');
+    if (!container) return;
+    
+    const scrollAmount = 120; // Ancho de miniatura + gap
+    const scrollDirection = direction === 'right' ? scrollAmount : -scrollAmount;
+    container.scrollBy({ left: scrollDirection, behavior: 'smooth' });
+  }
+
+  scrollToThumbnail(index: number) {
+    setTimeout(() => {
+      const container = document.getElementById('thumbnails-container');
+      if (!container) return;
+      
+      const thumbnailWidth = 104; // 96px (w-24) + 8px (gap-2.5)
+      const scrollPosition = index * thumbnailWidth - (container.clientWidth / 2) + (thumbnailWidth / 2);
+      container.scrollTo({ left: scrollPosition, behavior: 'smooth' });
+    }, 100);
   }
 
   increaseQty() {
